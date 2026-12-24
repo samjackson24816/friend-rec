@@ -1,1 +1,1 @@
-App plan
+Simple content recommender app

@@ -1,0 +1,29 @@
+name: FriendRec
+options:
+  bundleIdPrefix: com.friendrec
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  FriendRec:
+    type: application
+    platform: iOS
+    sources: [FriendRec]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.friendrec.app
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Friend Rec
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+schemes:
+  FriendRec:
+    build:
+      targets:
+        FriendRec: all
+    run:
+      config: Debug
