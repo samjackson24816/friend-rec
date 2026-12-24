@@ -1,0 +1,29 @@
+{
+  "name": "friend-rec-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "npm run build && vite preview --port 4173 --strictPort",
+    "db:start": "supabase start --workdir .. -x studio,postgres-meta,logflare,vector,imgproxy,realtime,supavisor,mailpit",
+    "db:stop": "supabase stop --workdir ..",
+    "db:reset": "supabase db reset --workdir ..",
+    "db:test": "docker exec -i supabase_db_friend-rec psql -U postgres -tA < ../supabase/tests/privacy.test.sql 2>&1 | awk '/^ok/{n++} /^not ok|ERROR|^#/{print; bad=1} END{print n+0 \" checks passed\"; exit bad || !n}'"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "supabase": "^3.8.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

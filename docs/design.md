@@ -2,7 +2,7 @@
 
 Friend Rec is a small app for recommending things to friends: an article, a movie, a book, a podcast. You say what it is and why you liked it, and choose who sees it.
 
-This document describes how the app behaves today so the website can match it. The iOS app is a working draft with made-up friends and all data stored on the device. There are no accounts and no server yet.
+This document describes how the app and website behave. The iOS app is a working draft with made-up friends and all data stored on the device. The website has the same pages, backed by a real database with accounts, and so far runs only on a development computer. Differences are listed under [Website](#website).
 
 ## Principles
 
@@ -125,53 +125,58 @@ The author sees exactly who a recommendation was shared with. Recipients of a li
 | Archive or unarchive | Swipe left, long-press, or the button on its page | ••• menu, and the button on its page |
 | Delete a comment | ••• menu, swipe left or long-press | ••• menu |
 
-The website column is a proposal, since swiping and long-pressing don't suit a mouse.
+Swiping and long-pressing don't suit a mouse, so the website uses menus.
 
 ### Friends and privacy
 
 - Friendship always goes both ways.
+- **On the website, the other person has to accept.** Until then neither of you sees anything new. Either person can take the request back or decline it, and nobody is told. If you both ask, you become friends.
+- **On the website, people appear only when searched for,** by name or the start of a username, with at least two letters. Nobody can list everyone.
 - **Show My Friends** controls whether other people can see your friend list.
 - When a list is private, its friend and mutual counts are hidden too, because even a mutual count reveals part of the list.
 - Someone with a private list still appears on the lists of friends who show theirs. This was a deliberate choice.
 
-## Website plan
+## Website
 
-The website comes first so the idea can be tested with real people before paying for an Apple developer account. It should have the same pages and dark look as the app.
+The website comes first so the idea can be tested with real people before paying for an Apple developer account. The code is in `web/` (React) and `supabase/` (database and server function).
 
 - **Backend:** Supabase, on its free plan. The iOS app will later use the same one.
-- **Sign-in:** Google. The same account will work in the iOS app. Sign in with Apple is added there later and linked to the existing account.
-- **Hosting:** a free static host, such as Cloudflare Pages.
-- **Order:** build and test with local test accounts first, then set up Google sign-in and put it online.
+- **Sign-in:** Google. The same account will work in the iOS app. Sign in with Apple is added there later and linked to the existing account. The local version signs in as made-up people instead.
+- **Hosting:** Vercel, on its free plan for personal projects. It builds the `web` folder from GitHub on every push.
+- **Still to do:** put it online with a privacy policy page, then publish the Google sign-in so more than listed testers can use it.
 
-### Proposed data
+### Data
 
 | Table | Holds |
 |---|---|
 | `profiles` | Name, username, photo, whether the friend list is shown |
 | `friendships` | One row per pair of friends |
+| `friend_requests` | Who asked whom |
 | `recommendations` | Author, type, link, title, note, date, whether it is for all friends |
 | `recommendation_recipients` | The chosen friends, for limited recommendations |
 | `reactions` | Recommendation, person, 👀 or ❤️ |
 | `comments` | Recommendation, author, text, date |
 | `archives` | Recommendation and the person who archived it |
 
-The database must enforce the rules above with row-level security. Hiding things on the page is not enough. In particular:
+The database enforces the rules above, not the pages. The rules are in [the first migration](../supabase/migrations/20261224000000_initial.sql) and checked by [the privacy tests](../supabase/tests/privacy.test.sql). In particular:
 
-- `recommendation_recipients` is readable only by the author. Each recipient can learn only that they are included.
-- `archives` is readable only by the person who archived.
-- `friendships` must not reveal a private list, while still letting that person appear on friends' public lists.
-- Friend and mutual counts come from a database function that returns nothing for private lists.
+- Signed-out visitors can read nothing except profile photos, if they have a photo's exact address.
+- Only the author can read `recommendation_recipients`, and only the person who archived can read `archives`.
+- `friend_ids()` returns nothing for a private list. Counts are worked out from it, so they are hidden too.
+- Friendships are created only by accepting a request.
+- Posts are saved through `save_recommendation()`, so a post and its audience always change together.
 
 ### Things that differ from the app
 
-- **Page titles:** a browser can't read other websites' titles directly, so this needs a small server function. It must refuse private and internal addresses.
-- **Usernames:** the app only checks against sample people. The database must guarantee they are unique.
-- **Photos:** need file storage. Keep the crop, which also strips location data.
+- **Friends:** requests need accepting, and people are found by searching. The app should change to match when it moves to the shared backend.
+- **Profile:** has **Friend requests** when there are any, a count on the Profile tab, and **Sign Out** instead of Reset Sample Data.
+- **New accounts:** get their name from Google and a made-up username, both editable. The email address is never shown.
+- **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
+- **Updates:** other people's changes appear when you return to the page or do something, not live.
+- **Size limits:** For You holds the newest 1,000 recommendations you can see, including your own and archived ones.
 
 ## Open questions
 
-1. **Friend requests.** Adding someone is instant in the draft. With real people, should they have to accept? This matters because adding a friend shows you their all-friends recommendations. Suggested: yes.
-2. **Finding people.** The draft lists everyone who isn't your friend yet. Suggested: show people only when searched for.
-3. **Confirm before deleting a recommendation?** There is no undo, and its comments go with it.
-4. **Notifications** for new recommendations, comments and friend requests don't exist yet.
-5. **Blocking, reporting and deleting your account** don't exist yet. They should be settled before opening it to people you don't know.
+1. **Confirm before deleting a recommendation?** There is no undo, and its comments go with it.
+2. **Notifications** for new recommendations, comments and friend requests don't exist yet.
+3. **Blocking, reporting and deleting your account** don't exist yet. They should be settled before opening it to people you don't know.

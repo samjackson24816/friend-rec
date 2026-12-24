@@ -2,3 +2,9 @@
 build/
 DerivedData/
 xcuserdata/
+
+node_modules/
+dist/
+
+# Holds a password. Never commit it.
+supabase-password.md

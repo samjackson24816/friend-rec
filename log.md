@@ -26,10 +26,18 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 
 - Tapping a recommendation once seemed slow to open. We dropped it without finding out whether there's a real delay.
 
+### Website, later the same day
+
+- Built the website with the same pages and look as the app, running on this computer with test accounts.
+- Set up the database so it enforces who can see what, with 69 checks.
+- Went with the suggested answers: friend requests need accepting, and people appear only when searched for.
+- The iOS app hasn't changed. It still uses made-up friends stored on the device.
+
+- Created the real Supabase project and installed the database and title function. Email sign-up is off, so Google will be the only way in.
+
+- Set up Google sign-in in Google Cloud, in an older unused project renamed to Friend Rec (`psychic-apex-464919-f3`). It's in testing mode, so only listed testers can sign in. Signing in with a real Google account works, tested on the version running on this computer.
+
 ### Next time
 
-1. Decide whether adding a friend needs their approval. Suggested: yes.
-2. Decide whether people appear only when searched for. Suggested: yes.
-3. Start the website: database and privacy rules first, then the pages, tested with local accounts.
-
-The other open questions are at the end of the design doc.
+1. Put the site online on Vercel with the privacy policy page, which Google needs before anyone else can sign in. Then change the Site URL in Supabase from `http://localhost:4173` to the real address.
+2. Settle the open questions at the end of the design doc before inviting people you don't know.
