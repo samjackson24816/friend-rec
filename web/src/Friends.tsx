@@ -13,7 +13,7 @@ export function FriendsPage() {
   return (
     <Page title="Friends" back right={<button onClick={() => setAdding(true)}>Add</button>}>
       {store.friends.length === 0
-        ? <Empty title="No Friends Yet">Add friends to trade recommendations.</Empty>
+        ? <Empty title="No Friends Yet">Add people to trade recommendations.</Empty>
         : <Section>{store.friends.map((f) => <LinkRow key={f.id} to={`/people/${f.id}`}><PersonLabel person={f} /></LinkRow>)}</Section>}
       {isAdding && <AddFriend onClose={() => setAdding(false)} />}
     </Page>
@@ -24,11 +24,11 @@ export function FriendsPage() {
 function FriendButton({ id, className, long }: { id: string; className: string; long?: boolean }) {
   const store = useStore();
   if (store.incoming.includes(id)) {
-    return <button className={className} onClick={() => store.acceptFriend(id)}>{long ? "Accept Friend Request" : "Accept"}</button>;
+    return <button className={className} onClick={() => store.acceptFriend(id)}>{long ? "Accept Request" : "Accept"}</button>;
   }
   if (store.outgoing.includes(id)) {
     return long
-      ? <button className={className} onClick={() => store.cancelRequest(id)}>Cancel Friend Request</button>
+      ? <button className={className} onClick={() => store.cancelRequest(id)}>Cancel Request</button>
       : <button className={className} disabled>Requested</button>;
   }
   return <button className={className} onClick={() => store.requestFriend(id)}>{long ? "Add Friend" : "Add"}</button>;
@@ -139,9 +139,9 @@ function PersonDetails({ id }: { id: string }) {
       )}
 
       <Section title="Friends">
-        {failed && <p className="row muted">Couldn't load their friends.</p>}
-        {friendIDs === null && <p className="row muted"><Lock aria-hidden /> This friend list is private</p>}
-        {friendIDs?.length === 0 && <p className="row muted">No friends yet</p>}
+        {failed && <p className="row muted">Couldn't load this list.</p>}
+        {friendIDs === null && <p className="row muted"><Lock aria-hidden /> This list is private</p>}
+        {friendIDs?.length === 0 && <p className="row muted">No one yet</p>}
         {friendIDs && store.people(friendIDs).map((other) => other.id === store.myID
           ? <div key={other.id} className="row"><PersonLabel person={other} /></div>
           : <LinkRow key={other.id} to={`/people/${other.id}`}><PersonLabel person={other} /></LinkRow>)}

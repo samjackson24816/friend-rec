@@ -2,7 +2,7 @@
 
 Friend Rec is a small app for recommending things to friends: an article, a movie, a book, a podcast. You say what it is and why you liked it, and choose who sees it.
 
-This document describes how the app and website behave. The iOS app is a working draft with made-up friends and all data stored on the device. The website has the same pages, backed by a real database with accounts, and so far runs only on a development computer. Differences are listed under [Website](#website).
+This document describes how the app and website behave. The iOS app is a working draft with made-up friends and all data stored on the device. The website has the same pages, backed by a real database with accounts, and is online. Differences are listed under [Website](#website).
 
 ## Principles
 
@@ -24,7 +24,7 @@ The bottom bar has three items.
 
 - Shows every recommendation you can see from friends, except ones you archived. Your own never appear here.
 - The top left button opens **Archived**. The top right **+** goes to the same page as **Add**.
-- With no friends yet, it shows an **Add Friends** button that opens the friend search (website only so far).
+- With no friends yet, it shows a **Find People** button that opens the friend search (website only so far).
 
 ### A recommendation in a list
 
@@ -101,7 +101,7 @@ As a result:
 - Removing a friend hides each person's recommendations from the other straight away.
 - Taking someone off a recommendation's audience hides it from them. Their earlier comments and reactions stay.
 
-The author sees exactly who a recommendation was shared with. Recipients of a limited one see only "Shared with select friends". They may still recognize others from their comments and reactions.
+The author sees exactly who a recommendation was shared with. Recipients of a limited one see only "Shared with specific people" ("select friends" in the app). They may still recognize others from their comments and reactions.
 
 ### Reactions
 
@@ -173,7 +173,7 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 - **Add:** is its own page. The app still opens the form over the current page and should change to match.
 - **Friends:** requests need accepting, and people are found by searching. The app should change to match when it moves to the shared backend.
 - **Profile:** has **Friend requests** when there are any, a count on the Profile tab, and **Sign Out** instead of Reset Sample Data.
-- **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. The email address is never shown.
+- **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
 - **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
 - **Updates:** other people's changes appear when you return to the page or do something, not live.
 - **Size limits:** For You holds the newest 1,000 recommendations you can see, including your own and archived ones.

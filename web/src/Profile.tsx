@@ -11,10 +11,11 @@ export function ProfilePage() {
   const me = store.me!;
   return (
     <Page title="Profile" right={<button onClick={() => setSheet("edit")}>Edit</button>}>
-      <Section>
+      <Section footer={store.myEmail && "Only you can see your email."}>
         <div className="row me">
           <PersonAvatar person={me} size={64} />
-          <div><strong>{me.name}</strong><span className="muted">@{me.username}</span></div>
+          <div><strong>{me.name}</strong><span className="muted">@{me.username}</span>
+            {store.myEmail && <small>{store.myEmail}</small>}</div>
         </div>
       </Section>
 
@@ -33,8 +34,8 @@ export function ProfilePage() {
       )}
 
       <Section title="Friends" footer={me.shows_friends
-        ? "Anyone can see who you're friends with."
-        : "Your friend list is hidden. You still appear on the lists of friends who show theirs."}>
+        ? "Anyone can see your list."
+        : "Your list is hidden. You still appear on other people's lists if they show theirs."}>
         <button className="row action" onClick={() => setSheet("add")}>Add Friend</button>
         <LinkRow to="/friends">View Friend List</LinkRow>
         <label className="row spread">Show My Friends
@@ -118,7 +119,7 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
         </label>
         {photo && <button className="row action destructive" onClick={() => { setPhoto(null); setNewPhoto(null); }}>Remove Photo</button>}
       </Section>
-      <Section footer={invalid ? <span className="destructive">{invalid}</span> : "Friends can find you by your username."}>
+      <Section footer={invalid ? <span className="destructive">{invalid}</span> : "People can find you by your username."}>
         <label className="row spread">Name
           <input autoComplete="name" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
         </label>

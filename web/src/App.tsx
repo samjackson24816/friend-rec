@@ -44,7 +44,7 @@ export function App() {
   if (!session) return <SignIn />;
   if (!hasChosenUsername(session.user)) return <ChooseUsername key={session.user.id} user={session.user} />;
   const myID = session.user.id;
-  return <StoreProvider key={myID} myID={myID}><RouterProvider router={router} /></StoreProvider>;
+  return <StoreProvider key={myID} myID={myID} myEmail={session.user.email}><RouterProvider router={router} /></StoreProvider>;
 }
 
 function Layout() {
@@ -92,11 +92,11 @@ function ForYouPage() {
         ? <Section>{store.forMe.map((rec) => <RecommendationRow key={rec.id} rec={rec} />)}</Section>
         : store.friends.length === 0
           ? <Empty title="Add Your Friends"
-              action={<button className="pill filled" onClick={() => setAdding(true)}>Add Friends</button>}>
-              Once you're friends, their recommendations show up here.
+              action={<button className="pill filled" onClick={() => setAdding(true)}>Find People</button>}>
+              Their recommendations show up here once they accept.
             </Empty>
           : <Empty title={store.archived.length ? "No New Recommendations" : "No Recommendations Yet"}>
-              Recommendations from your friends show up here.
+              Recommendations for you show up here.
             </Empty>}
       {isAdding && <AddFriend onClose={() => setAdding(false)} />}
     </Page>

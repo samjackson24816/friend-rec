@@ -80,7 +80,7 @@ section h2 { margin: 0 16px 8px; font-size: 15px; color: var(--muted); }
 .person { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .person.header { margin: 4px 16px 24px; }
 .me { gap: 16px; }
-.me div { display: grid; }
+.me div { display: grid; min-width: 0; }
 .me strong { font-size: 20px; }
 
 .rec { position: relative; display: grid; gap: 8px; padding: 14px 16px; overflow-wrap: anywhere; }

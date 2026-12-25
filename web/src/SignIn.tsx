@@ -9,7 +9,7 @@ export function SignIn() {
   return (
     <main className="signin">
       <h1>Friend Rec</h1>
-      <p className="muted">Recommend movies, books, podcasts and more to your friends, and choose who sees each one.</p>
+      <p className="muted">Recommend movies, books, podcasts and more, and choose who sees each one.</p>
       {problem && <p className="error" role="alert">{problem}</p>}
       {import.meta.env.DEV
         ? <TestAccounts onResult={report} />
@@ -50,7 +50,7 @@ export function ChooseUsername({ user }: { user: User }) {
   return (
     <main className="signin">
       <h1>Pick a Username</h1>
-      <p className="muted">Friends can find you by it. You can change it later.</p>
+      <p className="muted">People can find you by it. You can change it later.</p>
       <form onSubmit={save}>
         <Section footer={problem || (text && invalid)
           ? <span className="destructive" role="alert">{problem ?? invalid}</span>

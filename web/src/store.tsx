@@ -15,7 +15,7 @@ type Data = {
   recs: Recommendation[];
 };
 
-function useStoreValue(myID: string) {
+function useStoreValue(myID: string, myEmail?: string) {
   const [data, setData] = useState<Data | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const latestLoad = useRef(0);
@@ -80,6 +80,8 @@ function useStoreValue(myID: string) {
 
     return {
       myID,
+      /// From your sign-in. Nobody else can look it up.
+      myEmail,
       isLoaded: data !== null,
       problem,
       clearProblem: () => setProblem(null),
@@ -128,13 +130,13 @@ function useStoreValue(myID: string) {
       canDelete: (comment: Comment, rec: Recommendation) => comment.author_id === myID || rec.author_id === myID,
       removeComment: (comment: Comment) => change(supabase.from("comments").delete().eq("id", comment.id)),
     };
-  }, [data, problem, load, myID]);
+  }, [data, problem, load, myID, myEmail]);
 }
 
 const StoreContext = createContext<ReturnType<typeof useStoreValue> | null>(null);
 
-export function StoreProvider({ myID, children }: { myID: string; children: ReactNode }) {
-  return <StoreContext value={useStoreValue(myID)}>{children}</StoreContext>;
+export function StoreProvider({ myID, myEmail, children }: { myID: string; myEmail?: string; children: ReactNode }) {
+  return <StoreContext value={useStoreValue(myID, myEmail)}>{children}</StoreContext>;
 }
 
 export const useStore = () => useContext(StoreContext)!;
