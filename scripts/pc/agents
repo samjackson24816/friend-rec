@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Keeps Claude's Remote Control running for each project, so you can work from your phone.
+set -euo pipefail
+list=~/.config/agents
+mkdir -p ~/.config; touch "$list"
+
+running() { tmux has-session -t agents 2>/dev/null; }
+
+start_one() { # Remote Control quits after about 10 minutes offline, so start it again.
+  local name command
+  name=$(basename "$1")
+  command='while true; do claude remote-control --name "$0"; echo "Stopped. Trying again in 30 seconds."; sleep 30; done'
+  if ! running; then
+    tmux new-session -d -s agents -n "$name" -c "$1" bash -lc "$command" "$name"
+  elif ! tmux list-windows -t agents -F '#{window_name}' | grep -qxF "$name"; then
+    tmux new-window -d -t agents: -n "$name" -c "$1" bash -lc "$command" "$name"
+  fi
+}
+
+case "${1:-}" in
+  add)
+    folder=$(realpath -e "${2:?Which folder? For example: agents add ~/projects/friend-rec}")
+    if [ "$folder" = "$HOME" ]; then echo "Choose a project folder, not your home folder."; exit 1; fi
+    grep -qxF "$folder" "$list" || echo "$folder" >> "$list"
+    start_one "$folder"
+    echo "Added. Run 'agents open' to answer Claude's first-time questions." ;;
+  start)
+    while read -r folder; do
+      if [ -d "$folder" ]; then start_one "$folder"; else echo "Missing: $folder"; fi
+    done < "$list" ;;
+  stop) if running; then tmux kill-session -t agents; fi ;;
+  open)
+    if ! running; then echo "Nothing is running. Try: agents start"; exit 1; fi
+    exec tmux attach -t agents ;;
+  list) cat "$list"; if running; then echo "Running."; else echo "Stopped."; fi ;;
+  *) echo "Usage: agents add <folder> | start | stop | open | list" ;;
+esac
