@@ -105,17 +105,17 @@ export function Compose({ editing, draft, onClose, onSaved }: {
         <textarea className="row" rows={4} placeholder="What did you like about it?" aria-label="Why you recommend it"
           maxLength={5000} value={note} onChange={(e) => setNote(e.target.value)} />
       </Section>
-      <Section footer={allFriends ? "Friends you add later will see this too." : "Only the friends you select will see this."}>
+      <Section footer={allFriends ? "People you add later will see this too." : "Only the people you select will see this."}>
         <label className="row spread">Share with
           <select value={allFriends ? "all" : "some"} onChange={(e) => setAllFriends(e.target.value === "all")}>
-            <option value="all">All Friends</option>
-            <option value="some">Specific Friends</option>
+            <option value="all">Everyone</option>
+            <option value="some">Specific People</option>
           </select>
         </label>
       </Section>
       {!allFriends && (
-        <Section title="Friends">
-          {store.friends.length === 0 && <p className="row muted">Add friends to share with them.</p>}
+        <Section title="People">
+          {store.friends.length === 0 && <p className="row muted">Add people to share with them.</p>}
           {store.friends.map((friend) => (
             <label key={friend.id} className="row spread">
               <PersonLabel person={friend} />

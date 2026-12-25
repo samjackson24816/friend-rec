@@ -55,7 +55,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 | Title | Required if there is no link. If left blank with a link, the site name is used |
 | Type | Article, Video, Podcast, Movie, TV Show, Book, Music, Game or Other |
 | Why you recommend it | Required |
-| Share with | **All Friends** (default) or **Specific Friends**, with at least one selected |
+| Share with | **Everyone** (default, meaning all your friends) or **Specific People**, with at least one selected. The app still says All Friends and Specific Friends |
 
 - **Title from link:** if the title is empty, the page's title is filled in shortly after typing stops. It never replaces a title you wrote.
 - **Type from link:** guessed from the address until you pick one yourself. Unknown sites count as Article. With no link, the default is Other. The site list is in [`MediaType.swift`](../FriendRec/MediaType.swift).
