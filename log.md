@@ -45,6 +45,7 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Cut back on the word "friends" on the website. Sharing now says **Everyone** and **Specific People**.
 - Profile shows your own email, which nobody else can see.
 - Updated the iOS app to match the website: Add as its own page, friend requests, searching for people, picking a username, the empty screens and the wording. Connecting it to the real backend, with sign-in, is still to do.
+- Added a guide and script for working on the website from a Windows computer: `docs/windows.md`. Not yet run on the real computer.
 
 ### Next time
 

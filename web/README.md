@@ -1,6 +1,6 @@
 # Friend Rec website
 
-Needs Node and Docker Desktop. From this folder:
+Needs Node and Docker Desktop. On Windows, follow [the Windows guide](../docs/windows.md) instead of installing them. From this folder:
 
 | Command | What it does |
 |---|---|
