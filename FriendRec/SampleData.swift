@@ -11,6 +11,8 @@ enum SampleData {
         Person(id: "elise", name: "Elise Martin", username: "elisem", friendIDs: [], showsFriends: false),
     ]
 
+    static let incoming = ["jonah"]
+
     static var recommendations: [Recommendation] {
         [
             rec("maya", .movie, nil, "Spirited Away",

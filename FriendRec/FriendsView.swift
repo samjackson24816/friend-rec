@@ -12,7 +12,7 @@ struct FriendsView: View {
         .overlay {
             if store.friends.isEmpty {
                 ContentUnavailableView("No Friends Yet", systemImage: "person.2",
-                                       description: Text("Add friends to trade recommendations."))
+                                       description: Text("Add people to trade recommendations."))
             }
         }
         .navigationTitle("Friends")
@@ -42,13 +42,8 @@ struct AddFriendView: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var search = ""
-
-    private var results: [Person] {
-        guard !search.isEmpty else { return store.nonFriends }
-        return store.nonFriends.filter {
-            $0.name.localizedCaseInsensitiveContains(search) || $0.username.localizedCaseInsensitiveContains(search)
-        }
-    }
+    /// Set when the search changes, so someone you just accepted doesn't vanish from the list.
+    @State private var results: [Person] = []
 
     var body: some View {
         NavigationStack {
@@ -56,16 +51,29 @@ struct AddFriendView: View {
                 HStack {
                     PersonLabel(person: person)
                     Spacer()
-                    Button("Add") { store.addFriend(person.id) }.buttonStyle(.bordered)
+                    if store.isFriend(person.id) {
+                        Text("Friends").foregroundStyle(.secondary)
+                    } else if store.outgoing.contains(person.id) {
+                        Button("Requested") {}.buttonStyle(.bordered).disabled(true)
+                    } else {
+                        Button(store.incoming.contains(person.id) ? "Accept" : "Add") { store.requestFriend(person.id) }
+                            .buttonStyle(.bordered)
+                    }
                 }
             }
             .overlay {
-                if results.isEmpty {
+                if Store.cleanUsername(search).count < 2 {
+                    ContentUnavailableView("Find People", systemImage: "magnifyingglass",
+                                           description: Text("Search for someone by name or username. They'll need to accept your request."))
+                } else if results.isEmpty {
                     ContentUnavailableView("No People Found", systemImage: "magnifyingglass")
                 }
             }
+            .onChange(of: search) { results = store.search(search) }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Name or username")
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
             .navigationTitle("Add Friend")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -121,7 +129,7 @@ struct PersonView: View {
                 Section("Friends") {
                     if person.showsFriends {
                         let others = store.people(person.friendIDs)
-                        if others.isEmpty { Text("No friends yet").foregroundStyle(.secondary) }
+                        if others.isEmpty { Text("No one yet").foregroundStyle(.secondary) }
                         ForEach(others) { other in
                             if other.id == Store.myID {
                                 PersonLabel(person: other)
@@ -130,7 +138,7 @@ struct PersonView: View {
                             }
                         }
                     } else {
-                        Label("This friend list is private", systemImage: "lock").foregroundStyle(.secondary)
+                        Label("This list is private", systemImage: "lock").foregroundStyle(.secondary)
                     }
                 }
 
@@ -143,8 +151,12 @@ struct PersonView: View {
                             } message: {
                                 Text("You'll stop seeing each other's recommendations.")
                             }
+                    } else if store.incoming.contains(personID) {
+                        Button("Accept Request") { store.acceptFriend(personID) }
+                    } else if store.outgoing.contains(personID) {
+                        Button("Cancel Request") { store.cancelRequest(personID) }
                     } else {
-                        Button("Add Friend") { store.addFriend(personID) }
+                        Button("Add Friend") { store.requestFriend(personID) }
                     }
                 }
             }

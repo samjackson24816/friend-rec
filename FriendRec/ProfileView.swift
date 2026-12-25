@@ -5,12 +5,13 @@ private struct FriendListPage: Hashable {}
 
 struct ProfileView: View {
     @Environment(Store.self) private var store
+    @State private var path = NavigationPath()
     @State private var isConfirmingReset = false
     @State private var isEditing = false
     @State private var isAddingFriend = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section {
                     HStack(spacing: 16) {
@@ -18,6 +19,19 @@ struct ProfileView: View {
                         VStack(alignment: .leading) {
                             Text(store.me.name).font(.title3.weight(.semibold))
                             Text("@\(store.me.username)").foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                if !store.incoming.isEmpty {
+                    Section("Friend requests") {
+                        ForEach(store.people(store.incoming)) { person in
+                            HStack {
+                                PersonLabel(person: person)
+                                Spacer()
+                                Button("Decline") { store.declineRequest(person.id) }.buttonStyle(.bordered)
+                                Button("Accept") { store.acceptFriend(person.id) }.buttonStyle(.borderedProminent)
+                            }
                         }
                     }
                 }
@@ -31,8 +45,8 @@ struct ProfileView: View {
                     Text("Friends")
                 } footer: {
                     Text(store.me.showsFriends
-                         ? "Anyone can see who you're friends with."
-                         : "Your friend list is hidden. You still appear on the lists of friends who show theirs.")
+                         ? "Anyone can see your list."
+                         : "Your list is hidden. You still appear on other people's lists if they show theirs.")
                 }
 
                 Section("Your recommendations") {
@@ -61,5 +75,6 @@ struct ProfileView: View {
             .appDestinations()
             .navigationDestination(for: FriendListPage.self) { _ in FriendsView() }
         }
+        .environment(\.openPerson) { path.append($0) }
     }
 }

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The form for a new recommendation, or for editing one of your own.
+/// The form for a new recommendation, as the Add tab, or for editing one of your own, as a sheet.
 struct ComposeView: View {
-    private enum Sharing { case allFriends, specific }
+    private enum Sharing { case everyone, specific }
 
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -13,18 +13,24 @@ struct ComposeView: View {
     /// Set once the user picks a type. Until then the link decides.
     @State private var pickedType: MediaType?
     @State private var note = ""
-    @State private var sharing = Sharing.allFriends
+    @State private var sharing = Sharing.everyone
     @State private var selected: Set<String> = []
     @FocusState private var isTyping: Bool
 
     private let editing: Recommendation?
+    private let onClear: () -> Void
     private let onPost: () -> Void
 
-    /// `onPost` runs after a new post, not after an edit.
-    init(editing: Recommendation? = nil, onPost: @escaping () -> Void = {}) {
-        self.editing = editing
+    init(onClear: @escaping () -> Void, onPost: @escaping () -> Void) {
+        editing = nil
+        self.onClear = onClear
         self.onPost = onPost
-        guard let editing else { return }
+    }
+
+    init(editing: Recommendation) {
+        self.editing = editing
+        onClear = {}
+        onPost = {}
         _link = State(initialValue: editing.url?.absoluteString ?? "")
         _title = State(initialValue: editing.title)
         _pickedType = State(initialValue: editing.type)
@@ -41,15 +47,15 @@ struct ComposeView: View {
     private var type: MediaType { pickedType ?? url.map(MediaType.guess) ?? .other }
     private var hasBadLink: Bool { !link.isEmpty && url == nil }
     private var canPost: Bool {
-        !hasBadLink && (url != nil || !trimmedTitle.isEmpty) && !trimmedNote.isEmpty && (sharing == .allFriends || !chosenFriends.isEmpty)
+        !hasBadLink && (url != nil || !trimmedTitle.isEmpty) && !trimmedNote.isEmpty && (sharing == .everyone || !chosenFriends.isEmpty)
     }
 
     /// Leaves out people who were picked earlier but aren't friends any more.
     private var chosenFriends: [String] { store.friends.map(\.id).filter(selected.contains).sorted() }
-    private var audience: Audience { sharing == .allFriends ? .allFriends : .only(chosenFriends) }
+    private var audience: Audience { sharing == .everyone ? .allFriends : .only(chosenFriends) }
 
     private var hasChanges: Bool {
-        guard let editing else { return !link.isEmpty || !title.isEmpty || !note.isEmpty }
+        guard let editing else { return !link.isEmpty || !title.isEmpty || !note.isEmpty || pickedType != nil || sharing != .everyone }
         return link != (editing.url?.absoluteString ?? "") || title != editing.title || note != editing.note
             || type != editing.type || audience != editing.audience
     }
@@ -83,19 +89,19 @@ struct ComposeView: View {
 
                 Section {
                     Picker("Share with", selection: $sharing) {
-                        Text("All Friends").tag(Sharing.allFriends)
-                        Text("Specific Friends").tag(Sharing.specific)
+                        Text("Everyone").tag(Sharing.everyone)
+                        Text("Specific People").tag(Sharing.specific)
                     }
                 } footer: {
-                    Text(sharing == .allFriends
-                         ? "Friends you add later will see this too."
-                         : "Only the friends you select will see this.")
+                    Text(sharing == .everyone
+                         ? "People you add later will see this too."
+                         : "Only the people you select will see this.")
                 }
 
                 if sharing == .specific {
-                    Section("Friends") {
+                    Section("People") {
                         if store.friends.isEmpty {
-                            Text("Add friends to share with them.").foregroundStyle(.secondary)
+                            Text("Add people to share with them.").foregroundStyle(.secondary)
                         }
                         ForEach(store.friends) { friend in
                             CheckboxRow(person: friend, isOn: selected.contains(friend.id)) {
@@ -106,11 +112,17 @@ struct ComposeView: View {
                 }
             }
             .scrollDismissesKeyboard(.immediately)
-            .onChange(of: sharing) { isTyping = false } // Otherwise the keyboard covers the friend list.
+            .onChange(of: sharing) { isTyping = false } // Otherwise the keyboard covers the list of people.
             .navigationTitle(editing == nil ? "New Recommendation" : "Edit Recommendation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if editing != nil {
+                        Button("Cancel") { dismiss() }
+                    } else if hasChanges {
+                        Button("Clear", action: onClear)
+                    }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(editing == nil ? "Post" : "Save", action: save).disabled(!canPost)
                 }
@@ -138,11 +150,12 @@ struct ComposeView: View {
         let finalTitle = trimmedTitle.isEmpty ? (url?.displayHost ?? "") : trimmedTitle
         if let editing {
             store.edit(editing.id, type: type, url: url, title: finalTitle, note: trimmedNote, audience: audience)
+            dismiss()
         } else {
             store.post(type: type, url: url, title: finalTitle, note: trimmedNote, audience: audience)
+            isTyping = false
             onPost()
         }
-        dismiss()
     }
 }
 

@@ -6,7 +6,9 @@ struct FriendRecApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainView()
+            Group {
+                if store.hasChosenUsername { MainView() } else { ChooseUsernameView() }
+            }
                 .environment(store)
                 .preferredColorScheme(.dark)
         }
@@ -16,28 +18,27 @@ struct FriendRecApp: App {
 private struct MainView: View {
     private enum Page { case forYou, add, profile }
 
+    @Environment(Store.self) private var store
     @State private var page = Page.forYou
-    @State private var isComposing = false
     @State private var forYouPath = NavigationPath()
-
-    /// Add is a button that looks like a tab: it opens the form and leaves you where you were.
-    private var selection: Binding<Page> {
-        Binding(get: { page }, set: { new in
-            if new == .add { isComposing = true } else { page = new }
-        })
-    }
+    /// Changing this empties the Add form. Otherwise it keeps what's typed while you look at other tabs.
+    @State private var draftID = UUID()
 
     var body: some View {
-        TabView(selection: selection) {
-            Tab("For You", systemImage: "tray", value: .forYou) { ForYouView(path: $forYouPath) }
-            Tab("Add", systemImage: "plus", value: .add) { Color.clear }
-            Tab("Profile", systemImage: "person.crop.circle", value: .profile) { ProfileView() }
-        }
-        .sheet(isPresented: $isComposing) {
-            ComposeView {
-                forYouPath = NavigationPath()
-                page = .forYou
+        TabView(selection: $page) {
+            Tab("For You", systemImage: "tray", value: .forYou) {
+                ForYouView(path: $forYouPath) { page = .add }
             }
+            Tab("Add", systemImage: "plus", value: .add) {
+                ComposeView(onClear: { draftID = UUID() }, onPost: {
+                    draftID = UUID()
+                    forYouPath = NavigationPath()
+                    page = .forYou
+                })
+                .id(draftID)
+            }
+            Tab("Profile", systemImage: "person.crop.circle", value: .profile) { ProfileView() }
+                .badge(store.incoming.count)
         }
     }
 }

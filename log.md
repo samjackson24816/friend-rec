@@ -31,7 +31,7 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Built the website with the same pages and look as the app, running on this computer with test accounts.
 - Set up the database so it enforces who can see what, with 69 checks.
 - Went with the suggested answers: friend requests need accepting, and people appear only when searched for.
-- The iOS app hasn't changed. It still uses made-up friends stored on the device.
+- The iOS app still uses made-up friends stored on the device.
 
 - Created the real Supabase project and installed the database and title function. Email sign-up is off, so Google will be the only way in.
 
@@ -39,11 +39,12 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 
 - Put the site online at https://friend-rec.vercel.app. Pushing to `main` updates it.
 - Opened sign-in to anyone with a Google account. Supabase now sends people back to the live site.
-- Made **Add** its own page on the website instead of a form over the current page. A half-written recommendation is kept when you switch tabs, and **Clear** empties it. The iOS app still opens the form over the page.
+- Made **Add** its own page on the website instead of a form over the current page. A half-written recommendation is kept when you switch tabs, and **Clear** empties it.
 - For You shows an **Add Friends** button when you have no friends.
 - New accounts pick a username before reaching the app.
 - Cut back on the word "friends" on the website. Sharing now says **Everyone** and **Specific People**.
 - Profile shows your own email, which nobody else can see.
+- Updated the iOS app to match the website: Add as its own page, friend requests, searching for people, picking a username, the empty screens and the wording. Connecting it to the real backend, with sign-in, is still to do.
 
 ### Next time
 

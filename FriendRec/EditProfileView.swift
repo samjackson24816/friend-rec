@@ -58,7 +58,7 @@ struct EditProfileView: View {
                     if let usernameProblem {
                         Text(usernameProblem).foregroundStyle(.red)
                     } else {
-                        Text("Friends can find you by your username.")
+                        Text("People can find you by your username.")
                     }
                 }
             }
@@ -104,5 +104,44 @@ struct EditProfileView: View {
                 image.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2,
                                       width: size.width, height: size.height))
             }
+    }
+}
+
+/// Shown once, before the rest of the app.
+struct ChooseUsernameView: View {
+    @Environment(Store.self) private var store
+    @State private var username = ""
+    @FocusState private var isTyping: Bool
+
+    var body: some View {
+        let problem = store.usernameProblem(username)
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Username", text: $username)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($isTyping)
+                        .submitLabel(.continue)
+                        .onSubmit { store.chooseUsername(username) }
+                } header: {
+                    Text("People can find you by it. You can change it later.").fontWeight(.regular)
+                } footer: {
+                    if let problem, !username.isEmpty {
+                        Text(problem).foregroundStyle(.red)
+                    } else {
+                        Text("3 to 20 letters, numbers, periods or underscores.")
+                    }
+                }
+            }
+            .navigationTitle("Pick a Username")
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Continue") { store.chooseUsername(username) }.disabled(problem != nil)
+                }
+            }
+            .onAppear { isTyping = true }
+        }
     }
 }

@@ -50,6 +50,11 @@ struct ArchiveButton: View {
     }
 }
 
+extension EnvironmentValues {
+    /// Opens someone's profile in the current tab.
+    @Entry var openPerson: (String) -> Void = { _ in }
+}
+
 extension View {
     /// Pages every tab can open.
     func appDestinations() -> some View {
@@ -60,6 +65,7 @@ extension View {
 
 struct RecommendationRow: View {
     @Environment(Store.self) private var store
+    @Environment(\.openPerson) private var openPerson
     let rec: Recommendation
     var showsAuthor = true
     /// Lists show the start of a long note. The recommendation's own page shows all of it.
@@ -71,8 +77,18 @@ struct RecommendationRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 if showsAuthor, let author = store.person(rec.authorID) {
-                    Avatar(name: author.name, photo: author.photo, size: 24)
-                    Text(author.name)
+                    let label = HStack {
+                        Avatar(name: author.name, photo: author.photo, size: 24)
+                        Text(author.name)
+                    }
+                    if showsFullText && !isMine {
+                        // Not a NavigationLink: in a list, that makes the whole row a link.
+                        Button { openPerson(author.id) } label: { label }
+                            .buttonStyle(.borderless)
+                            .tint(.secondary)
+                    } else {
+                        label
+                    }
                 }
                 Spacer(minLength: 0)
                 Text(rec.date, format: .relative(presentation: .named))
@@ -155,9 +171,9 @@ struct RecommendationRow: View {
     private var audienceText: String? {
         switch rec.audience {
         case .allFriends:
-            return isMine ? "All friends" : nil
+            return isMine ? "Everyone" : nil
         case .only(let ids):
-            return isMine ? store.people(ids).map(\.name).formatted() : "Shared with select friends"
+            return isMine ? store.people(ids).map(\.name).formatted() : "Shared with specific people"
         }
     }
 }

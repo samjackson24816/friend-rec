@@ -20,7 +20,7 @@ export function RecommendationRow({ rec, showsAuthor = true, full = false }: {
 
   // Authors see the full audience. Recipients only learn that it was limited, not who else got it.
   const recipients = store.people(rec.recipients.map((r) => r.person_id)).map((p) => p.name);
-  const audience = rec.all_friends ? (isMine ? "All friends" : null)
+  const audience = rec.all_friends ? (isMine ? "Everyone" : null)
     : isMine ? listNames(recipients) : "Shared with specific people";
 
   return (

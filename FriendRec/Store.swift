@@ -11,6 +11,10 @@ final class Store {
         var recommendations: [Recommendation]
         /// Posts I archived. Only I know about it. Optional so older saved data still loads.
         var archivedIDs: Set<UUID>?
+        /// People who asked to be my friend, and people I asked, oldest first. Optional for the same reason.
+        var incoming: [String]?
+        var outgoing: [String]?
+        var hasChosenUsername: Bool?
     }
 
     private var data: Snapshot { didSet { save() } }
@@ -27,7 +31,7 @@ final class Store {
     }
 
     private static var sample: Snapshot {
-        Snapshot(people: SampleData.people, recommendations: SampleData.recommendations)
+        Snapshot(people: SampleData.people, recommendations: SampleData.recommendations, incoming: SampleData.incoming)
     }
 
     private func save() {
@@ -45,9 +49,13 @@ final class Store {
     var me: Person { person(Self.myID)! }
     var friends: [Person] { people(me.friendIDs) }
 
-    var nonFriends: [Person] {
-        data.people
+    /// People who aren't friends yet, by name or the start of a username. Nobody can list everyone.
+    func search(_ text: String) -> [Person] {
+        let term = Self.cleanUsername(text)
+        guard term.count >= 2 else { return [] }
+        return data.people
             .filter { $0.id != Self.myID && !isFriend($0.id) }
+            .filter { $0.username.hasPrefix(term) || $0.name.lowercased().contains(term) }
             .sorted { $0.name < $1.name }
     }
 
@@ -65,11 +73,25 @@ final class Store {
         return (person.friendIDs.count, person.friendIDs.filter(isFriend).count)
     }
 
-    func addFriend(_ id: String) {
-        guard id != Self.myID, person(id) != nil, !isFriend(id) else { return }
+    var incoming: [String] { data.incoming ?? [] }
+    var outgoing: [String] { data.outgoing ?? [] }
+
+    /// Asks to be friends. If they already asked me, this accepts.
+    func requestFriend(_ id: String) {
+        guard id != Self.myID, person(id) != nil, !isFriend(id), !outgoing.contains(id) else { return }
+        if incoming.contains(id) { acceptFriend(id) } else { data.outgoing = outgoing + [id] }
+    }
+
+    func acceptFriend(_ id: String) {
+        guard incoming.contains(id) else { return }
+        declineRequest(id)
+        cancelRequest(id)
         update(Self.myID) { $0.friendIDs.append(id) }
         update(id) { $0.friendIDs.append(Self.myID) }
     }
+
+    func declineRequest(_ id: String) { data.incoming = incoming.filter { $0 != id } }
+    func cancelRequest(_ id: String) { data.outgoing = outgoing.filter { $0 != id } }
 
     func removeFriend(_ id: String) {
         update(Self.myID) { $0.friendIDs.removeAll { $0 == id } }
@@ -93,6 +115,14 @@ final class Store {
             return "@\(username) is taken."
         }
         return nil
+    }
+
+    var hasChosenUsername: Bool { data.hasChosenUsername ?? false }
+
+    func chooseUsername(_ username: String) {
+        guard usernameProblem(username) == nil else { return }
+        update(Self.myID) { $0.username = Self.cleanUsername(username) }
+        data.hasChosenUsername = true
     }
 
     func updateProfile(name: String, username: String, photo: Data?) {

@@ -24,7 +24,7 @@ The bottom bar has three items.
 
 - Shows every recommendation you can see from friends, except ones you archived. Your own never appear here.
 - The top left button opens **Archived**. The top right **+** goes to the same page as **Add**.
-- With no friends yet, it shows a **Find People** button that opens the friend search (website only so far).
+- With no friends yet, it shows a **Find People** button that opens the friend search.
 
 ### A recommendation in a list
 
@@ -55,21 +55,22 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 | Title | Required if there is no link. If left blank with a link, the site name is used |
 | Type | Article, Video, Podcast, Movie, TV Show, Book, Music, Game or Other |
 | Why you recommend it | Required |
-| Share with | **Everyone** (default, meaning all your friends) or **Specific People**, with at least one selected. The app still says All Friends and Specific Friends |
+| Share with | **Everyone** (default, meaning all your friends) or **Specific People**, with at least one selected |
 
 - **Title from link:** if the title is empty, the page's title is filled in shortly after typing stops. It never replaces a title you wrote.
 - **Type from link:** guessed from the address until you pick one yourself. Unknown sites count as Article. With no link, the default is Other. The site list is in [`MediaType.swift`](../FriendRec/MediaType.swift).
 - **Choosing friends:** each friend is a row with photo, name, username and a circular checkbox.
 - **After posting:** you always return to the main For You page.
 - **After editing or cancelling an edit:** you stay where you were.
-- **Leaving Add without posting:** what you typed is kept until you post, choose **Clear** or reload.
+- **Leaving Add without posting:** what you typed is kept until you post, choose **Clear**, or reload the website or quit the app.
 
 ### Your profile
 
 - Photo, name and username, with **Edit**.
+- **Friend requests** with **Accept** and **Decline**, when there are any. The Profile tab shows how many.
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
 - Your own recommendations, newest first.
-- **Reset Sample Data**, for testing only. The website should not have it.
+- **Sign Out** on the website. The app has **Reset Sample Data** instead, for testing only.
 
 Editing a profile:
 
@@ -84,7 +85,7 @@ Editing a profile:
 - Their recommendations that you can see.
 - If you're friends, **What they can see from you**.
 - Their friend list, or a note that it is private.
-- **Add Friend** or **Remove Friend**. Removing asks for confirmation.
+- **Add Friend**, **Accept Request**, **Cancel Request** or **Remove Friend**. Removing asks for confirmation.
 
 ## Rules
 
@@ -101,7 +102,7 @@ As a result:
 - Removing a friend hides each person's recommendations from the other straight away.
 - Taking someone off a recommendation's audience hides it from them. Their earlier comments and reactions stay.
 
-The author sees exactly who a recommendation was shared with. Recipients of a limited one see only "Shared with specific people" ("select friends" in the app). They may still recognize others from their comments and reactions.
+The author sees exactly who a recommendation was shared with. Recipients of a limited one see only "Shared with specific people". They may still recognize others from their comments and reactions.
 
 ### Reactions
 
@@ -132,8 +133,8 @@ Swiping and long-pressing don't suit a mouse, so the website uses menus.
 ### Friends and privacy
 
 - Friendship always goes both ways.
-- **On the website, the other person has to accept.** Until then neither of you sees anything new. Either person can take the request back or decline it, and nobody is told. If you both ask, you become friends.
-- **On the website, people appear only when searched for,** by name or the start of a username, with at least two letters. Nobody can list everyone.
+- **The other person has to accept.** Until then neither of you sees anything new. Either person can take the request back or decline it, and nobody is told. If you both ask, you become friends.
+- **People appear only when searched for,** by name or the start of a username, with at least two letters. Nobody can list everyone.
 - **Show My Friends** controls whether other people can see your friend list.
 - When a list is private, its friend and mutual counts are hidden too, because even a mutual count reveals part of the list.
 - Someone with a private list still appears on the lists of friends who show theirs. This was a deliberate choice.
@@ -170,9 +171,7 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 
 ### Things that differ from the app
 
-- **Add:** is its own page. The app still opens the form over the current page and should change to match.
-- **Friends:** requests need accepting, and people are found by searching. The app should change to match when it moves to the shared backend.
-- **Profile:** has **Friend requests** when there are any, a count on the Profile tab, and **Sign Out** instead of Reset Sample Data.
+- **Accounts:** the app has none yet, so there is no sign-in, sign-out or email. It asks for a username the first time it opens. Its made-up people never answer requests, but one of them sends you one.
 - **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
 - **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
 - **Updates:** other people's changes appear when you return to the page or do something, not live.
