@@ -40,6 +40,8 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Put the site online at https://friend-rec.vercel.app. Pushing to `main` updates it.
 - Opened sign-in to anyone with a Google account. Supabase now sends people back to the live site.
 - Made **Add** its own page on the website instead of a form over the current page. A half-written recommendation is kept when you switch tabs, and **Clear** empties it. The iOS app still opens the form over the page.
+- For You shows an **Add Friends** button when you have no friends.
+- New accounts pick a username before reaching the app.
 
 ### Next time
 

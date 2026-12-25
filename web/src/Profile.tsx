@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { check, photoURL, supabase, type Person } from "./api";
+import { check, cleanUsername, photoURL, profileError, supabase, usernameProblem, type Person } from "./api";
 import { AddFriend } from "./Friends";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
@@ -57,8 +57,6 @@ export function ProfilePage() {
   );
 }
 
-const cleanUsername = (text: string) => text.trim().toLowerCase().replace(/^@/, "");
-
 function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
   const store = useStore();
   const [name, setName] = useState(me.name);
@@ -70,8 +68,7 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
   const [isSaving, setSaving] = useState(false);
 
   const cleaned = cleanUsername(username);
-  const usernameProblem = !/^[a-z0-9._]*$/.test(cleaned) ? "Use only letters, numbers, periods and underscores."
-    : cleaned.length < 3 || cleaned.length > 20 ? "Use 3 to 20 characters." : null;
+  const invalid = usernameProblem(cleaned);
 
   async function pick(file?: File) {
     if (!file) return;
@@ -98,7 +95,7 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
       await check(supabase.from("profiles").update({ name: name.trim(), username: cleaned, photo_path: path }).eq("id", me.id));
     } catch (error) {
       if (newPhoto && path) files.remove([path]);
-      setProblem((error as { code?: string }).code === "23505" ? `@${cleaned} is taken.` : "That didn't save. Try again.");
+      setProblem(profileError(error, cleaned));
       setSaving(false);
       return;
     }
@@ -111,7 +108,7 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
     <Sheet title="Edit Profile" onClose={onClose}
       keepOpen={name !== me.name || username !== me.username || newPhoto !== null}
       left={<button onClick={onClose}>Cancel</button>}
-      right={<button className="strong" disabled={!name.trim() || !!usernameProblem || isSaving} onClick={save}>Save</button>}>
+      right={<button className="strong" disabled={!name.trim() || !!invalid || isSaving} onClick={save}>Save</button>}>
       {problem && <p className="error" role="alert">{problem}</p>}
       <Section>
         <label className="row photo">
@@ -121,7 +118,7 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
         </label>
         {photo && <button className="row action destructive" onClick={() => { setPhoto(null); setNewPhoto(null); }}>Remove Photo</button>}
       </Section>
-      <Section footer={usernameProblem ? <span className="destructive">{usernameProblem}</span> : "Friends can find you by your username."}>
+      <Section footer={invalid ? <span className="destructive">{invalid}</span> : "Friends can find you by your username."}>
         <label className="row spread">Name
           <input autoComplete="name" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
         </label>

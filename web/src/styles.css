@@ -71,6 +71,7 @@ section h2 { margin: 0 16px 8px; font-size: 15px; color: var(--muted); }
 .empty { padding: 25vh 24px 0; text-align: center; }
 .empty strong { font-size: 22px; }
 .empty p { margin-top: 8px; color: var(--muted); }
+.empty .pill { margin-top: 20px; padding: 10px 20px; border-radius: 22px; font-size: 17px; }
 
 .avatar {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
@@ -170,6 +171,7 @@ option { background: var(--fill); color: #fff; }
 .privacy { margin-top: 32px; font-size: 15px; }
 .signin section { margin-top: 32px; text-align: left; }
 .big { width: 100%; max-width: 320px; margin-top: 32px; padding: 14px; border-radius: 14px; background: #fff; color: #000; font-weight: 600; }
+.big:disabled { opacity: 0.4; }
 @media (max-width: 600px) {
   dialog { width: 100%; height: calc(100dvh - 24px); margin: auto 0 0; border-radius: 28px 28px 0 0; }
 }

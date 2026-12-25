@@ -5,10 +5,10 @@ import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch
 import { RouterProvider } from "react-router/dom";
 import { supabase, type Recommendation } from "./api";
 import { AddPage, Compose, type Draft } from "./Compose";
-import { FriendsPage, PersonPage } from "./Friends";
+import { AddFriend, FriendsPage, PersonPage } from "./Friends";
 import { ProfilePage } from "./Profile";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
-import { SignIn } from "./SignIn";
+import { ChooseUsername, hasChosenUsername, SignIn } from "./SignIn";
 import { StoreProvider, useStore } from "./store";
 import { Empty, Page, Section } from "./ui";
 
@@ -42,6 +42,7 @@ export function App() {
 
   if (session === undefined) return null;
   if (!session) return <SignIn />;
+  if (!hasChosenUsername(session.user)) return <ChooseUsername key={session.user.id} user={session.user} />;
   const myID = session.user.id;
   return <StoreProvider key={myID} myID={myID}><RouterProvider router={router} /></StoreProvider>;
 }
@@ -82,15 +83,22 @@ function Layout() {
 
 function ForYouPage() {
   const store = useStore();
+  const [isAdding, setAdding] = useState(false);
   return (
     <Page title="For You"
       left={<Link to="/archived" aria-label="Archived"><Archive aria-hidden /></Link>}
       right={<Link to="/add" aria-label="New Recommendation"><Plus aria-hidden /></Link>}>
-      {store.forMe.length === 0
-        ? <Empty title={store.archived.length ? "No New Recommendations" : "No Recommendations Yet"}>
-            Recommendations from your friends show up here.
-          </Empty>
-        : <Section>{store.forMe.map((rec) => <RecommendationRow key={rec.id} rec={rec} />)}</Section>}
+      {store.forMe.length > 0
+        ? <Section>{store.forMe.map((rec) => <RecommendationRow key={rec.id} rec={rec} />)}</Section>
+        : store.friends.length === 0
+          ? <Empty title="Add Your Friends"
+              action={<button className="pill filled" onClick={() => setAdding(true)}>Add Friends</button>}>
+              Once you're friends, their recommendations show up here.
+            </Empty>
+          : <Empty title={store.archived.length ? "No New Recommendations" : "No Recommendations Yet"}>
+              Recommendations from your friends show up here.
+            </Empty>}
+      {isAdding && <AddFriend onClose={() => setAdding(false)} />}
     </Page>
   );
 }

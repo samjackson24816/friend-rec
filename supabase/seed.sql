@@ -1,6 +1,7 @@
 -- Made-up accounts for local testing, the same people as in the iOS app.
 -- Only used on this computer. Never run this against the real project.
 -- Emails are <username>@example.test and every password is "local-test-only".
+-- New Person hasn't picked a username yet.
 
 create function pg_temp.id(n int) returns uuid language sql immutable as
   $$ select ('00000000-0000-4000-8000-00000000000' || n)::uuid $$;
@@ -10,15 +11,16 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   confirmation_token, recovery_token, email_change, email_change_token_new)
 select '00000000-0000-0000-0000-000000000000', pg_temp.id(n), 'authenticated', 'authenticated',
   username || '@example.test', extensions.crypt('local-test-only', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', name), now(), now(), '', '', '', ''
+  '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', name, 'chose_username', username <> 'new'), now(), now(), '', '', '', ''
 from (values (1, 'sam', 'Sam Test'), (2, 'maya', 'Maya Torres'), (3, 'leop', 'Leo Park'),
-  (4, 'priyan', 'Priya Nair'), (5, 'jonah', 'Jonah Reed'), (6, 'elisem', 'Elise Martin')) v(n, username, name);
+  (4, 'priyan', 'Priya Nair'), (5, 'jonah', 'Jonah Reed'), (6, 'elisem', 'Elise Martin'),
+  (7, 'new', 'New Person')) v(n, username, name);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at, last_sign_in_at)
 select gen_random_uuid(), id, id::text, 'email', jsonb_build_object('sub', id::text, 'email', email), now(), now(), now()
 from auth.users;
 
-update public.profiles p set username = split_part(u.email, '@', 1) from auth.users u where u.id = p.id;
+update public.profiles p set username = split_part(u.email, '@', 1) from auth.users u where u.id = p.id and u.email <> 'new@example.test';
 -- Leo and Elise keep their friend lists private.
 update public.profiles set shows_friends = false where username in ('leop', 'elisem');
 

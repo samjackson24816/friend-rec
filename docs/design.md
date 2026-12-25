@@ -24,6 +24,7 @@ The bottom bar has three items.
 
 - Shows every recommendation you can see from friends, except ones you archived. Your own never appear here.
 - The top left button opens **Archived**. The top right **+** goes to the same page as **Add**.
+- With no friends yet, it shows an **Add Friends** button that opens the friend search (website only so far).
 
 ### A recommendation in a list
 
@@ -172,7 +173,7 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 - **Add:** is its own page. The app still opens the form over the current page and should change to match.
 - **Friends:** requests need accepting, and people are found by searching. The app should change to match when it moves to the shared backend.
 - **Profile:** has **Friend requests** when there are any, a count on the Profile tab, and **Sign Out** instead of Reset Sample Data.
-- **New accounts:** get their name from Google and a made-up username, both editable. The email address is never shown.
+- **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. The email address is never shown.
 - **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
 - **Updates:** other people's changes appear when you return to the page or do something, not live.
 - **Size limits:** For You holds the newest 1,000 recommendations you can see, including your own and archived ones.

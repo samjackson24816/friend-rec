@@ -51,6 +51,17 @@ export const recommendationColumns =
 
 export const photoURL = (path: string) => supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
 
+export const cleanUsername = (text: string) => text.trim().toLowerCase().replace(/^@/, "");
+
+/// What's wrong with a cleaned username, if anything. The database has the same rule.
+export const usernameProblem = (username: string) =>
+  !/^[a-z0-9._]*$/.test(username) ? "Use only letters, numbers, periods and underscores."
+    : username.length < 3 || username.length > 20 ? "Use 3 to 20 characters." : null;
+
+/// What to say when saving a profile fails.
+export const profileError = (error: unknown, username: string) =>
+  (error as { code?: string }).code === "23505" ? `@${username} is taken.` : "That didn't save. Try again.";
+
 /// Unwraps a Supabase result, turning its error into a thrown one.
 export async function check<T>(request: PromiseLike<{ data: T; error: { message: string; code?: string } | null }>) {
   const { data, error } = await request;

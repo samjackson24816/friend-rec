@@ -66,8 +66,8 @@ export function LinkRow({ to, children }: { to: string; children: ReactNode }) {
   return <Link className="row" to={to}>{children}<ChevronRight className="chevron" aria-hidden /></Link>;
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="empty"><strong>{title}</strong>{children && <p>{children}</p>}</div>;
+export function Empty({ title, action, children }: { title: string; action?: ReactNode; children?: ReactNode }) {
+  return <div className="empty"><strong>{title}</strong>{children && <p>{children}</p>}{action}</div>;
 }
 
 export type MenuItem = { label: string; action: () => void; destructive?: boolean };
