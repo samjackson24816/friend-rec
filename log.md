@@ -37,7 +37,11 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 
 - Set up Google sign-in in Google Cloud, in an older unused project renamed to Friend Rec (`psychic-apex-464919-f3`). It's in testing mode, so only listed testers can sign in. Signing in with a real Google account works, tested on the version running on this computer.
 
+- Put the site online at https://friend-rec.vercel.app. Pushing to `main` updates it.
+- Opened sign-in to anyone with a Google account. Supabase now sends people back to the live site.
+- Made **Add** its own page on the website instead of a form over the current page. A half-written recommendation is kept when you switch tabs, and **Clear** empties it. The iOS app still opens the form over the page.
+
 ### Next time
 
-1. Put the site online on Vercel with the privacy policy page, which Google needs before anyone else can sign in. Then change the Site URL in Supabase from `http://localhost:4173` to the real address.
+1. Try the live site with one friend: friend request, post, react and comment.
 2. Settle the open questions at the end of the design doc before inviting people you don't know.

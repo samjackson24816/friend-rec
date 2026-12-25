@@ -17,13 +17,13 @@ The bottom bar has three items.
 | Item | What it does |
 |---|---|
 | **For You** | Friends' recommendations, newest first |
-| **Add** | Opens the new recommendation form over the current page |
+| **Add** | The new recommendation form, on its own page |
 | **Profile** | Your profile, friends and own recommendations |
 
 ### For You
 
 - Shows every recommendation you can see from friends, except ones you archived. Your own never appear here.
-- The top left button opens **Archived**. The top right **+** opens the same form as **Add**.
+- The top left button opens **Archived**. The top right **+** goes to the same page as **Add**.
 
 ### A recommendation in a list
 
@@ -60,7 +60,8 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Type from link:** guessed from the address until you pick one yourself. Unknown sites count as Article. With no link, the default is Other. The site list is in [`MediaType.swift`](../FriendRec/MediaType.swift).
 - **Choosing friends:** each friend is a row with photo, name, username and a circular checkbox.
 - **After posting:** you always return to the main For You page.
-- **After editing or cancelling:** you stay where you were.
+- **After editing or cancelling an edit:** you stay where you were.
+- **Leaving Add without posting:** what you typed is kept until you post, choose **Clear** or reload.
 
 ### Your profile
 
@@ -143,7 +144,7 @@ The website comes first so the idea can be tested with real people before paying
 - **Backend:** Supabase, on its free plan. The iOS app will later use the same one.
 - **Sign-in:** Google. The same account will work in the iOS app. Sign in with Apple is added there later and linked to the existing account. The local version signs in as made-up people instead.
 - **Hosting:** Vercel, on its free plan for personal projects. It builds the `web` folder from GitHub on every push.
-- **Still to do:** put it online with a privacy policy page, then publish the Google sign-in so more than listed testers can use it.
+- **Address:** https://friend-rec.vercel.app, open to anyone with a Google account.
 
 ### Data
 
@@ -168,6 +169,7 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 
 ### Things that differ from the app
 
+- **Add:** is its own page. The app still opens the form over the current page and should change to match.
 - **Friends:** requests need accepting, and people are found by searching. The app should change to match when it moves to the shared backend.
 - **Profile:** has **Friend requests** when there are any, a count on the Profile tab, and **Sign Out** instead of Reset Sample Data.
 - **New accounts:** get their name from Google and a made-up username, both editable. The email address is never shown.

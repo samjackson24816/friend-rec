@@ -1,10 +1,10 @@
 import type { Session } from "@supabase/supabase-js";
 import { Archive, CircleUserRound, Inbox, Plus } from "lucide-react";
-import { createContext, useContext, useEffect, useState } from "react";
-import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch, useNavigate } from "react-router";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { supabase, type Recommendation } from "./api";
-import { Compose } from "./Compose";
+import { AddPage, Compose, type Draft } from "./Compose";
 import { FriendsPage, PersonPage } from "./Friends";
 import { ProfilePage } from "./Profile";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
@@ -12,14 +12,15 @@ import { SignIn } from "./SignIn";
 import { StoreProvider, useStore } from "./store";
 import { Empty, Page, Section } from "./ui";
 
-/// Opens the form: for a new recommendation, or to edit the one given.
-const ComposeContext = createContext<(rec?: Recommendation) => void>(() => {});
-export const useCompose = () => useContext(ComposeContext);
+/// Opens the form to edit one of your recommendations.
+const EditContext = createContext<(rec: Recommendation) => void>(() => {});
+export const useEdit = () => useContext(EditContext);
 
 const router = createBrowserRouter([{
   element: <Layout />,
   children: [
     { path: "/", element: <ForYouPage /> },
+    { path: "/add", element: <AddPage /> },
     { path: "/archived", element: <ArchivedPage /> },
     { path: "/recs/:id", element: <RecommendationPage /> },
     { path: "/profile", element: <ProfilePage /> },
@@ -47,25 +48,25 @@ export function App() {
 
 function Layout() {
   const store = useStore();
-  const navigate = useNavigate();
   const isReading = useMatch("/recs/:id");
-  const [composing, setComposing] = useState<{ rec?: Recommendation } | null>(null);
-  const compose = (rec?: Recommendation) => setComposing({ rec });
+  const [editing, setEditing] = useState<Recommendation | null>(null);
+  const stopEditing = () => setEditing(null);
+  const draft = useRef<Draft | null>(null);
 
   return (
-    <ComposeContext value={compose}>
+    <EditContext value={setEditing}>
       {store.problem && (
         <p className="problem" role="alert">{store.problem} <button onClick={() => {
           store.clearProblem();
           store.load().catch(() => {});
         }}>OK</button></p>
       )}
-      {store.isLoaded && store.me && <Outlet />}
+      {store.isLoaded && store.me && <Outlet context={draft} />}
       {/* The comment box takes this spot on a recommendation's own page. */}
       {!isReading && (
         <nav className="tabs">
           <NavLink to="/"><Inbox aria-hidden /> For You</NavLink>
-          <button onClick={() => compose()} disabled={!store.isLoaded}><Plus aria-hidden /> Add</button>
+          <NavLink to="/add"><Plus aria-hidden /> Add</NavLink>
           <NavLink to="/profile">
             <span className="badged"><CircleUserRound aria-hidden />{store.incoming.length > 0 && (
               <span className="badge" aria-label={`${store.incoming.length} friend requests`}>{store.incoming.length}</span>
@@ -73,20 +74,18 @@ function Layout() {
           </NavLink>
         </nav>
       )}
-      {composing && <Compose editing={composing.rec} onClose={() => setComposing(null)}
-        onPost={() => { navigate("/"); window.scrollTo(0, 0); }} />}
+      {editing && <Compose editing={editing} onClose={stopEditing} onSaved={stopEditing} />}
       <ScrollRestoration />
-    </ComposeContext>
+    </EditContext>
   );
 }
 
 function ForYouPage() {
   const store = useStore();
-  const compose = useCompose();
   return (
     <Page title="For You"
       left={<Link to="/archived" aria-label="Archived"><Archive aria-hidden /></Link>}
-      right={<button aria-label="New Recommendation" onClick={() => compose()}><Plus aria-hidden /></button>}>
+      right={<Link to="/add" aria-label="New Recommendation"><Plus aria-hidden /></Link>}>
       {store.forMe.length === 0
         ? <Empty title={store.archived.length ? "No New Recommendations" : "No Recommendations Yet"}>
             Recommendations from your friends show up here.

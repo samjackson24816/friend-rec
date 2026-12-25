@@ -2,7 +2,7 @@ import { ArrowUp, Link as LinkIcon, Lock, MessageCircle, Users } from "lucide-re
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { reactions, type Recommendation } from "./api";
-import { useCompose } from "./App";
+import { useEdit } from "./App";
 import { mediaTypes, siteName } from "./media";
 import { useStore } from "./store";
 import { Empty, listNames, Menu, Page, PersonAvatar, Section, Time } from "./ui";
@@ -13,7 +13,7 @@ export function RecommendationRow({ rec, showsAuthor = true, full = false }: {
   rec: Recommendation; showsAuthor?: boolean; full?: boolean;
 }) {
   const store = useStore();
-  const compose = useCompose();
+  const edit = useEdit();
   const isMine = rec.author_id === store.myID;
   const author = store.person(rec.author_id);
   const { label, icon: TypeIcon } = mediaTypes[rec.type];
@@ -35,7 +35,7 @@ export function RecommendationRow({ rec, showsAuthor = true, full = false }: {
           <Time date={rec.created_at} />
           {!full && (
             <Menu label={`Options for ${rec.title}`} items={isMine
-              ? [{ label: "Edit", action: () => compose(rec) },
+              ? [{ label: "Edit", action: () => edit(rec) },
                  { label: "Delete", destructive: true, action: () => store.remove(rec) }]
               : [{ label: store.isArchived(rec) ? "Unarchive" : "Archive", action: () => store.toggleArchived(rec) }]} />
           )}
@@ -74,7 +74,7 @@ export function RecommendationRow({ rec, showsAuthor = true, full = false }: {
 
 export function RecommendationPage() {
   const store = useStore();
-  const compose = useCompose();
+  const edit = useEdit();
   const rec = store.rec(useParams().id!);
 
   if (!rec) {
@@ -87,7 +87,7 @@ export function RecommendationPage() {
 
   return (
     <Page title={rec.title} back right={rec.author_id === store.myID
-      ? <button onClick={() => compose(rec)}>Edit</button>
+      ? <button onClick={() => edit(rec)}>Edit</button>
       : <button onClick={() => store.toggleArchived(rec)}>{store.isArchived(rec) ? "Unarchive" : "Archive"}</button>}>
       <Section><RecommendationRow rec={rec} full /></Section>
       {rec.reactions.length > 0 && (

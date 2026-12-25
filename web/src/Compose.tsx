@@ -1,21 +1,39 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router";
 import { supabase, type Recommendation } from "./api";
 import { guessType, mediaTypes, parseLink, siteName, type MediaType } from "./media";
 import { useStore } from "./store";
-import { PersonLabel, Section, Sheet } from "./ui";
+import { Page, PersonLabel, Section, Sheet } from "./ui";
 
-/// The form for a new recommendation, or for editing one of your own.
-export function Compose({ editing, onClose, onPost }: {
-  editing?: Recommendation; onClose: () => void; onPost: () => void;
+/// What's typed on the Add tab, kept while you look at other tabs.
+export type Draft = {
+  link: string; title: string; pickedType?: MediaType; note: string; allFriends: boolean; selected: Set<string>;
+};
+export type DraftRef = { current: Draft | null };
+
+/// The Add tab.
+export function AddPage() {
+  const draft = useOutletContext<DraftRef>();
+  const navigate = useNavigate();
+  const [attempt, setAttempt] = useState(0);
+  return <Compose key={attempt} draft={draft}
+    onClose={() => { draft.current = null; setAttempt(attempt + 1); }}
+    onSaved={() => { draft.current = null; navigate("/"); }} />;
+}
+
+/// The form for a new recommendation, as a page, or for editing one of your own, over the current page.
+export function Compose({ editing, draft, onClose, onSaved }: {
+  editing?: Recommendation; draft?: DraftRef; onClose: () => void; onSaved: () => void;
 }) {
   const store = useStore();
-  const [link, setLink] = useState(editing?.url ?? "");
-  const [title, setTitle] = useState(editing?.title ?? "");
+  const kept = draft?.current;
+  const [link, setLink] = useState(kept?.link ?? editing?.url ?? "");
+  const [title, setTitle] = useState(kept?.title ?? editing?.title ?? "");
   /// Unset until you pick a type. Until then the link decides.
-  const [pickedType, setPickedType] = useState<MediaType | undefined>(editing?.type);
-  const [note, setNote] = useState(editing?.note ?? "");
-  const [allFriends, setAllFriends] = useState(editing?.all_friends ?? true);
-  const [selected, setSelected] = useState(() => new Set(editing?.recipients.map((r) => r.person_id)));
+  const [pickedType, setPickedType] = useState<MediaType | undefined>(kept?.pickedType ?? editing?.type);
+  const [note, setNote] = useState(kept?.note ?? editing?.note ?? "");
+  const [allFriends, setAllFriends] = useState(kept?.allFriends ?? editing?.all_friends ?? true);
+  const [selected, setSelected] = useState(() => kept?.selected ?? new Set(editing?.recipients.map((r) => r.person_id)));
   const [isSaving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -28,6 +46,11 @@ export function Compose({ editing, onClose, onPost }: {
   const canPost = !hasBadLink && (url || title.trim()) && note.trim() && (allFriends || chosen.length > 0) && !isSaving;
   const [start] = useState(() => JSON.stringify([link, title, note, type, allFriends, chosen]));
   const hasChanges = start !== JSON.stringify([link, title, note, type, allFriends, chosen]);
+
+  const isEmpty = !link && !title && !note && !pickedType && allFriends;
+  useEffect(() => {
+    if (draft) draft.current = { link, title, pickedType, note, allFriends, selected };
+  }, [draft, link, title, pickedType, note, allFriends, selected]);
 
   // Fills in the page's title once typing pauses, unless you wrote your own.
   const titleNow = useRef(title);
@@ -60,14 +83,12 @@ export function Compose({ editing, onClose, onPost }: {
     });
     setSaving(false);
     if (!saved) return setFailed(true);
-    onClose();
-    if (!editing) onPost();
+    onSaved();
   }
 
-  return (
-    <Sheet title={editing ? "Edit Recommendation" : "New Recommendation"} onClose={onClose} keepOpen={hasChanges}
-      left={<button onClick={onClose}>Cancel</button>}
-      right={<button className="strong" disabled={!canPost} onClick={save}>{editing ? "Save" : "Post"}</button>}>
+  const saveButton = <button className="strong" disabled={!canPost} onClick={save}>{editing ? "Save" : "Post"}</button>;
+  const form = (
+    <>
       {failed && <p className="error" role="alert">That didn't save. Try again.</p>}
       <Section footer={hasBadLink ? "Enter a web link, like example.com/article." : "Add a link, or just type a title."}>
         <input className="row" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={2000}
@@ -107,6 +128,17 @@ export function Compose({ editing, onClose, onPost }: {
           ))}
         </Section>
       )}
-    </Sheet>
+    </>
+  );
+
+  if (!editing) {
+    return (
+      <Page title="New Recommendation" right={saveButton}
+        left={!isEmpty && <button disabled={isSaving} onClick={onClose}>Clear</button>}>{form}</Page>
+    );
+  }
+  return (
+    <Sheet title="Edit Recommendation" onClose={onClose} keepOpen={hasChanges}
+      left={<button onClick={onClose}>Cancel</button>} right={saveButton}>{form}</Sheet>
   );
 }
