@@ -35,7 +35,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") router.navigate("/"); // So the next person starts on For You.
+      if (event === "SIGNED_OUT") router.navigate("/"); // So the next person starts on Recs For You.
       setSession(session);
     });
     return () => data.subscription.unsubscribe();
@@ -62,7 +62,7 @@ function Layout() {
       {/* The comment box takes this spot on a recommendation's own page. */}
       {!isReading && (
         <nav className="tabs">
-          <NavLink to="/"><Inbox aria-hidden /> For You</NavLink>
+          <NavLink to="/"><Inbox aria-hidden /> Recs For You</NavLink>
           <NavLink to="/add"><Plus aria-hidden /> Add</NavLink>
           <NavLink to="/profile">
             <span className="badged"><CircleUserRound aria-hidden />{store.incoming.length > 0 && (
@@ -81,7 +81,7 @@ function ForYouPage() {
   const store = useStore();
   const [isAdding, setAdding] = useState(false);
   return (
-    <Page title="For You"
+    <Page title="Recs For You"
       left={<Link to="/archived" aria-label="Archived"><Archive aria-hidden /></Link>}
       right={<Link to="/add" aria-label="New Recommendation"><Plus aria-hidden /></Link>}>
       {store.forMe.length > 0

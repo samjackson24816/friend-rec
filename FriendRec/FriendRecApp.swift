@@ -26,7 +26,7 @@ private struct MainView: View {
 
     var body: some View {
         TabView(selection: $page) {
-            Tab("For You", systemImage: "tray", value: .forYou) {
+            Tab("Recs For You", systemImage: "tray", value: .forYou) {
                 ForYouView(path: $forYouPath) { page = .add }
             }
             Tab("Add", systemImage: "plus", value: .add) {

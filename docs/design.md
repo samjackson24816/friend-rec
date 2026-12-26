@@ -16,11 +16,11 @@ The bottom bar has three items.
 
 | Item | What it does |
 |---|---|
-| **For You** | Friends' recommendations, newest first |
+| **Recs For You** | Friends' recommendations, newest first |
 | **Add** | The new recommendation form, on its own page |
 | **Profile** | Your profile, friends and own recommendations |
 
-### For You
+### Recs For You
 
 - Shows every recommendation you can see from friends, except ones you archived. Your own never appear here.
 - The top left button opens **Archived**. The top right **+** goes to the same page as **Add**.
@@ -60,7 +60,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Title from link:** if the title is empty, the page's title is filled in shortly after typing stops. It never replaces a title you wrote.
 - **Type from link:** guessed from the address until you pick one yourself. Unknown sites count as Article. With no link, the default is Other. The site list is in [`MediaType.swift`](../FriendRec/MediaType.swift).
 - **Choosing friends:** each friend is a row with photo, name, username and a circular checkbox.
-- **After posting:** you always return to the main For You page.
+- **After posting:** you always return to the main Recs For You page.
 - **After editing or cancelling an edit:** you stay where you were.
 - **Leaving Add without posting:** what you typed is kept until you post, choose **Clear**, or reload the website or quit the app.
 
@@ -123,7 +123,7 @@ The author sees exactly who a recommendation was shared with. Recipients of a li
 
 - Only the author can edit or delete a recommendation. Everything in the form can be changed, including the audience. The date, comments and reactions are kept.
 - Deleting a recommendation or comment happens immediately, with no confirmation.
-- You can archive other people's recommendations, not your own. Archiving only affects your own For You page, and nobody else is told. The recommendation still appears on its author's profile.
+- You can archive other people's recommendations, not your own. Archiving only affects your own Recs For You page, and nobody else is told. The recommendation still appears on its author's profile.
 
 | Action | In the app | On the website |
 |---|---|---|
@@ -190,7 +190,7 @@ The database enforces the rules above, not the pages. The rules are in [the migr
 - **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
 - **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
 - **Updates:** other people's changes appear when you return to the page or do something, not live.
-- **Size limits:** For You holds the newest 1,000 recommendations you can see, including your own and archived ones.
+- **Size limits:** Recs For You holds the newest 1,000 recommendations you can see, including your own and archived ones.
 
 ## Open questions
 

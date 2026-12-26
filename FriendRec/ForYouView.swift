@@ -24,7 +24,7 @@ struct ForYouView: View {
                                                description: Text("Recommendations for you show up here."))
                     }
                 }
-                .navigationTitle("For You")
+                .navigationTitle("Recs For You")
                 .appDestinations()
                 .navigationDestination(for: ArchivedPage.self) { _ in ArchivedView() }
                 .toolbar {
@@ -44,7 +44,7 @@ struct ForYouView: View {
 /// Opened by value like every other page. Mixing in a view-based link puts pages in the wrong order.
 private struct ArchivedPage: Hashable {}
 
-/// Friends' recommendations you moved out of For You.
+/// Friends' recommendations you moved out of Recs For You.
 private struct ArchivedView: View {
     @Environment(Store.self) private var store
 
