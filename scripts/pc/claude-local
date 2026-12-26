@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Opens Claude Code with the local model, for this session only.
+set -euo pipefail
+if ! curl -sf --max-time 3 http://127.0.0.1:8081/health >/dev/null; then
+  echo "The local model isn't running. Start it with: local-model start"; exit 1
+fi
+ANTHROPIC_AUTH_TOKEN=$(cat ~/llm/key)
+export ANTHROPIC_AUTH_TOKEN
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8081
+export ANTHROPIC_MODEL=qwen-local
+export ANTHROPIC_DEFAULT_OPUS_MODEL=qwen-local
+export ANTHROPIC_DEFAULT_SONNET_MODEL=qwen-local
+export ANTHROPIC_DEFAULT_HAIKU_MODEL=qwen-local
+# Matches the server's limit, so Claude Code shortens long conversations in time.
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=65536
+export CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+# This header changes on every request, which would stop the server reusing what it has read.
+export CLAUDE_CODE_ATTRIBUTION_HEADER=0
+exec ~/.local/bin/claude "$@"

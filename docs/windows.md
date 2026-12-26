@@ -98,10 +98,39 @@ These run on the graphics card, cost nothing per use and work offline. They are 
 |---|---|
 | 24 GB or more | `qwen3.8` |
 | 12 to 23 GB | `nemotron-3.5-lightning`, partly in normal memory, so slower |
-| Less than 12 GB | Not worth it for coding |
+| 8 to 11 GB, with 32 GB of normal memory | Qwen3.6-35B-A3B, mostly in normal memory |
+| Less than 8 GB | Not worth it for coding |
 
 ```bash
 ~/projects/friend-rec/scripts/pc/local-models.sh
 ```
 
-It checks the card, installs Ollama and prints the commands to download a model and start Claude Code with it. Remote Control needs a Claude account, so local agents can't be used from the phone app this way. Stop them before gaming, because both need the graphics card.
+It checks the card, installs what the model needs and prints the commands to download a model and start Claude Code with it. Remote Control needs a Claude account, so local agents can't be used from the phone app this way. Stop them before gaming, because both need the graphics card.
+
+### On an 8 GB card
+
+Ubuntu needs a 20 GB memory limit for this. In `.wslconfig` in your Windows user folder, set `memory=20GB`, then run `wsl --shutdown`.
+
+| Command | What it does |
+|---|---|
+| `local-model download` | First time only, about 18 GB |
+| `local-model start` | Starts it, which takes a minute or two. Needed after each restart |
+| `claude-local` | Opens Claude Code with the local model. The normal `claude` command doesn't change |
+| `local-model key` | Shows the key for chatting at http://localhost:8081 |
+| `local-model stop` | Frees the graphics card and memory |
+
+On the Dell Pro Max 16, with an 8 GB RTX PRO 2000, it writes about 32 tokens a second and the first reply starts after about 30 seconds. Windows had only about 3 GB of memory free while it ran, so stop it when you aren't using it.
+
+## If the computer freezes
+
+If PowerShell takes minutes to open, or File Explorer and the taskbar stop responding, look for a network drive that can't be reached, such as a school drive when you're at home. Press Ctrl+Shift+Esc, choose **Run new task** and open `cmd`. This lists the saved drives:
+
+```bat
+reg query HKCU\Network /s
+```
+
+This removes one, here `X:`, without touching the files on it. Restart afterwards:
+
+```bat
+reg delete HKCU\Network\X /f
+```

@@ -52,6 +52,10 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Added blocking to the website, and moved unfriending into the same ••• menu at the top of a person's profile. The rules are in the design doc under Blocking.
 - The iOS app doesn't have blocking yet.
 
+- Set up the Windows computer with `docs/windows.md`. The website, privacy checks and agents all work there.
+- Added a local coding model for 8 GB graphics cards. It passed one small practice task, after fixing a bug its own tests found.
+- The Windows computer was freezing because of saved school network drives it couldn't reach. The guide now covers this.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.

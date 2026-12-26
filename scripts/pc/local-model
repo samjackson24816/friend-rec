@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Runs a coding model on an 8 GB graphics card by keeping most of it in normal memory.
+# local-models.sh installs this.
+set -euo pipefail
+root=~/llm
+version=b13714
+model=Qwen3.6-35B-A3B-UD-IQ4_XS.gguf
+model_sum=649d7508507b84638732c4f52c24c8b15843c6dca2f3ff793ae07c14a67ebbb3
+url=http://127.0.0.1:8081
+ready() { curl -sf --max-time 3 "$url/health" >/dev/null; }
+
+case "${1:-}" in
+  download)
+    mkdir -p "$root/models"; cd "$root/models"
+    # The name only becomes final once the file is complete and checked.
+    if [ -f "$model" ]; then echo "Already downloaded."; exit 0; fi
+    curl -fL --retry 10 --retry-all-errors -C - -o "$model.part" "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/main/$model"
+    echo "$model_sum  $model.part" | sha256sum -c
+    mv "$model.part" "$model"
+    echo "Downloaded. Start it with: local-model start" ;;
+  start)
+    if ready; then echo "Already running."; exit 0; fi
+    if [ ! -f "$root/models/$model" ]; then echo "Download it first with: local-model download"; exit 1; fi
+    # Without a key, any web page open on this computer could use the model.
+    if [ ! -s "$root/key" ]; then (umask 077; head -c 24 /dev/urandom | base64 | tr -d '/+=' > "$root/key"); fi
+    tmux kill-session -t =local-model 2>/dev/null || true
+    tmux new-session -d -s local-model "'$(realpath "$0")' serve 2>&1 | tee ~/llm/server.log"
+    printf 'Loading, which takes a minute or two'
+    for _ in $(seq 90); do
+      if ready; then
+        printf '\nReady.\n'
+        echo "  Chat:        open http://localhost:8081 and enter the key from: local-model key"
+        echo "  Claude Code: run claude-local inside a project"
+        exit 0
+      fi
+      if ! tmux has-session -t =local-model 2>/dev/null; then break; fi
+      printf .; sleep 2
+    done
+    printf "\nIt didn't start. The last messages were:\n"; tail -5 "$root/server.log"; exit 1 ;;
+  serve) # Used by start.
+    app=$root/llama-$version/llama-$version
+    cuda=$root/llama-$version/cudart-llama-$version-bin-ubuntu-cuda-12.8-x64
+    export LD_LIBRARY_PATH=$app:$cuda:$root/lib/usr/lib/x86_64-linux-gnu:/usr/lib/wsl/lib
+    # Without this check it would quietly run on the processor, several times slower.
+    if ! "$app/llama-bench" --list-devices 2>&1 | grep -q 'CUDA0:'; then echo "It can't use the graphics card."; exit 1; fi
+    # -ncmoe is how many of the 40 layers stay in normal memory. Raise it if graphics memory runs out.
+    exec "$app/llama-server" -m "$root/models/$model" --alias qwen-local --load-mode none \
+      -ngl 99 -ncmoe 29 --fit off -c 65536 -np 1 -fa on -ctk q8_0 -ctv q8_0 -t 6 -ub 512 --jinja \
+      --host 127.0.0.1 --port 8081 --api-key-file "$root/key" ;;
+  stop) if tmux kill-session -t =local-model 2>/dev/null; then echo "Stopped."; else echo "It wasn't running."; fi ;;
+  status) if ready; then echo "Running."; else echo "Stopped."; fi ;;
+  key) cat "$root/key" ;;
+  *) echo "Usage: local-model download | start | stop | status | key" ;;
+esac
