@@ -18,7 +18,9 @@ import configparser
 conf = configparser.ConfigParser()
 conf.optionxform = str
 conf.read("/etc/wsl.conf")
-for section, key, value in [("boot", "systemd", "true"), ("automount", "enabled", "false"), ("interop", "enabled", "false")]:
+# Without appendWindowsPath, Ubuntu warns about every Windows program folder each time it opens.
+for section, key, value in [("boot", "systemd", "true"), ("automount", "enabled", "false"),
+                            ("interop", "enabled", "false"), ("interop", "appendWindowsPath", "false")]:
     if not conf.has_section(section):
         conf.add_section(section)
     conf[section][key] = value
