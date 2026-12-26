@@ -70,7 +70,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Friend requests** with **Accept** and **Decline**, when there are any. The Profile tab shows how many.
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
 - **Blocked People**, in the Friends section, once you've blocked someone.
-- **Add to Home Screen**, in the Friends section of the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon.
+- **Add to Home Screen (iOS)**, in the Friends section of the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon.
 - Your own recommendations, newest first.
 - **Privacy Policy**, **Sign Out** and **Delete Account** on the website. The app has **Reset Sample Data** instead, for testing only.
 

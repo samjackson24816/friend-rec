@@ -41,7 +41,7 @@ export function ProfilePage() {
         <button className="row action" onClick={() => setSheet("add")}>Add Friend</button>
         <LinkRow to="/friends">View Friend List</LinkRow>
         {store.blocked.length > 0 && <LinkRow to="/blocked">Blocked People</LinkRow>}
-        {canAddToHomeScreen() && <button className="row action" onClick={() => setSheet("homeScreen")}>Add to Home Screen</button>}
+        {canAddToHomeScreen() && <button className="row action" onClick={() => setSheet("homeScreen")}>Add to Home Screen (iOS)</button>}
         <label className="row spread">Show My Friends
           <input type="checkbox" role="switch" className="switch" checked={me.shows_friends}
             onChange={(e) => store.setShowsFriends(e.target.checked)} />

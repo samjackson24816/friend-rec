@@ -18,7 +18,7 @@ const PageMenu = () => (
 export function HomeScreenSteps({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="Add to Home Screen" onClose={onClose} right={<button className="strong" onClick={onClose}>Done</button>}>
-      <p className="footer steps-intro">Open Friend Rec from its own icon, full screen, like an app.</p>
+      <p className="footer steps-intro">On iPhone and iPad, you can open Friend Rec from its own icon, full screen, like an app.</p>
       <Section footer="If Add to Home Screen isn't in the list, scroll to the bottom and tap Edit Actions to add it. The first time you open Friend Rec from its icon, you may need to sign in again.">
         <ol className="steps">
           <li className="row"><span>Open this site in <strong>Safari</strong>, if you aren't already.</span></li>
