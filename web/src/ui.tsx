@@ -124,6 +124,12 @@ export function Problem() {
   );
 }
 
+/// Browsers focus the first button when a dialog opens, which outlines it. This goes to the search box, or the sheet itself.
+function show(dialog: HTMLDialogElement) {
+  dialog.showModal();
+  (dialog.querySelector<HTMLElement>("[type=search]") ?? dialog).focus();
+}
+
 /// A form or list over the current page. With `keepOpen`, Escape doesn't throw away what was typed.
 export function Sheet({ title, onClose, left, right, keepOpen, children }: {
   title: string; onClose: () => void; left?: ReactNode; right?: ReactNode; keepOpen?: boolean; children: ReactNode;
@@ -131,11 +137,11 @@ export function Sheet({ title, onClose, left, right, keepOpen, children }: {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current!;
-    element.showModal();
+    show(element);
     return () => element.close();
   }, []);
   return (
-    <dialog ref={dialog} aria-label={title}
+    <dialog ref={dialog} aria-label={title} tabIndex={-1}
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return; // From the file picker inside.
         e.preventDefault();
@@ -144,7 +150,7 @@ export function Sheet({ title, onClose, left, right, keepOpen, children }: {
       onClose={() => {
         // Browsers close it anyway when Escape is pressed twice.
         if (dialog.current?.open) return;
-        if (keepOpen) dialog.current?.showModal(); else onClose();
+        if (keepOpen) show(dialog.current!); else onClose();
       }}>
       <header className="bar"><div>{left}</div><h1>{title}</h1><div>{right}</div></header>
       <div className="sheet">{children}</div>

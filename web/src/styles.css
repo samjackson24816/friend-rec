@@ -135,6 +135,7 @@ dialog {
   width: min(560px, 100%); height: min(760px, 100dvh - 48px); max-width: none; max-height: none; margin: auto; padding: 0;
   border: 0; border-radius: 28px; background: #111113; color: inherit; overflow-y: auto; overscroll-behavior: contain;
 }
+dialog:focus { outline: none; }
 dialog::backdrop { background: rgb(0 0 0 / 0.6); }
 dialog .bar { padding-inline: 16px; background: #111113; }
 .sheet { padding: 8px 16px 32px; }

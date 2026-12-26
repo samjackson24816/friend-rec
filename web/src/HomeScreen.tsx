@@ -7,6 +7,13 @@ export const canAddToHomeScreen = () =>
   (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
   && !window.matchMedia("(display-mode: standalone)").matches;
 
+/// The three lines at the left of Safari's address bar.
+const PageMenu = () => (
+  <svg role="img" aria-label="the Page Menu button" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
+    <path d="M3 6h18M3 12h18M3 18h12" />
+  </svg>
+);
+
 /// Websites can't add themselves on iOS, so this explains how.
 export function HomeScreenSteps({ onClose }: { onClose: () => void }) {
   return (
@@ -15,7 +22,7 @@ export function HomeScreenSteps({ onClose }: { onClose: () => void }) {
       <Section footer="If Add to Home Screen isn't in the list, scroll to the bottom and tap Edit Actions to add it. The first time you open Friend Rec from its icon, you may need to sign in again.">
         <ol className="steps">
           <li className="row"><span>Open this site in <strong>Safari</strong>, if you aren't already.</span></li>
-          <li className="row"><span>Tap <Share role="img" aria-label="the Share button" />. If you don't see it, tap <Ellipsis role="img" aria-label="the More button" /> first, then <strong>Share</strong>.</span></li>
+          <li className="row"><span>Tap <PageMenu /> next to the address, then <strong>Share</strong>. If you don't have that button, tap <Ellipsis role="img" aria-label="the More button" /> or <Share role="img" aria-label="the Share button" /> instead.</span></li>
           <li className="row"><span>Scroll down and tap <strong>Add to Home Screen</strong>.</span></li>
           <li className="row"><span>Leave <strong>Open as Web App</strong> on, if you see it, and tap <strong>Add</strong>.</span></li>
         </ol>
