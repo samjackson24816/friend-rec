@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { check, supabase, type Person } from "./api";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
-import { Empty, LinkRow, Page, PersonAvatar, PersonLabel, Section, Sheet } from "./ui";
+import { Empty, LinkRow, Menu, Page, PersonAvatar, PersonLabel, Section, Sheet } from "./ui";
 
 /// Your friend list, opened from Profile.
 export function FriendsPage() {
@@ -16,6 +16,23 @@ export function FriendsPage() {
         ? <Empty title="No Friends Yet">Add people to trade recommendations.</Empty>
         : <Section>{store.friends.map((f) => <LinkRow key={f.id} to={`/people/${f.id}`}><PersonLabel person={f} /></LinkRow>)}</Section>}
       {isAdding && <AddFriend onClose={() => setAdding(false)} />}
+    </Page>
+  );
+}
+
+/// People you blocked, opened from Profile.
+export function BlockedPage() {
+  const store = useStore();
+  return (
+    <Page title="Blocked" back>
+      {store.blocked.length === 0
+        ? <Empty title="No One Blocked">Use the ••• menu on someone's profile to block them.</Empty>
+        : <Section>{store.blocked.map((person) => (
+            <div key={person.id} className="row spread">
+              <PersonLabel person={person} />
+              <button className="pill" onClick={() => store.unblock(person.id)}>Unblock</button>
+            </div>
+          ))}</Section>}
     </Page>
   );
 }
@@ -82,15 +99,16 @@ export function PersonPage() {
 
 function PersonDetails({ id }: { id: string }) {
   const store = useStore();
-  const [isConfirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"unfriend" | "block" | null>(null);
   /// Undefined while loading, null when private.
   const [friendIDs, setFriendIDs] = useState<string[] | null>();
   const [failed, setFailed] = useState(false);
   const { addPeople } = store;
   const isFriend = store.isFriend(id);
+  const isBlocked = store.isBlocked(id);
   const person = store.person(id);
 
-  // Runs again when you become or stop being friends, since that changes their list.
+  // Runs again when you add, remove, block or unblock them, since that changes their list.
   useEffect(() => {
     let isCurrent = true;
     (async () => {
@@ -101,7 +119,7 @@ function PersonDetails({ id }: { id: string }) {
       setFriendIDs(ids);
     })().catch(() => { if (isCurrent) setFailed(true); });
     return () => { isCurrent = false; };
-  }, [id, isFriend]);
+  }, [id, isFriend, isBlocked]);
 
   if (!person) {
     return (
@@ -111,11 +129,27 @@ function PersonDetails({ id }: { id: string }) {
     );
   }
 
+  if (isBlocked) {
+    return (
+      <Page title={person.name} back>
+        <div className="person header"><PersonAvatar person={person} size={48} /><span>@{person.username}</span></div>
+        <Section footer={`You blocked ${person.name}. Unblocking doesn't make you friends again.`}>
+          <button className="row action" onClick={() => store.unblock(id)}>Unblock</button>
+        </Section>
+      </Page>
+    );
+  }
+
   const theirs = store.from(id);
   const yours = store.visibleTo(id);
   const mutual = friendIDs?.filter(store.isFriend).length;
   return (
-    <Page title={person.name} back>
+    <Page title={person.name} back right={id !== store.myID && (
+      <Menu label={`Options for ${person.name}`} items={[
+        ...(isFriend ? [{ label: "Unfriend", destructive: true, action: () => setConfirming("unfriend") }] : []),
+        { label: "Block", destructive: true, action: () => setConfirming("block") },
+      ]} />
+    )}>
       <div className="person header">
         <PersonAvatar person={person} size={48} />
         <span>
@@ -147,17 +181,17 @@ function PersonDetails({ id }: { id: string }) {
           : <LinkRow key={other.id} to={`/people/${other.id}`}><PersonLabel person={other} /></LinkRow>)}
       </Section>
 
-      <Section>
-        {isFriend
-          ? <button className="row action destructive" onClick={() => setConfirming(true)}>Remove Friend</button>
-          : <FriendButton id={id} className="row action" long />}
-      </Section>
-      {isConfirming && (
-        <Sheet title={`Remove ${person.name}?`} onClose={() => setConfirming(false)}
-          left={<button onClick={() => setConfirming(false)}>Cancel</button>}>
-          <Section footer="You'll stop seeing each other's recommendations.">
-            <button className="row action destructive"
-              onClick={() => { setConfirming(false); store.removeFriend(id); }}>Remove Friend</button>
+      {!isFriend && id !== store.myID && <Section><FriendButton id={id} className="row action" long /></Section>}
+      {confirming && (
+        <Sheet title={`${confirming === "block" ? "Block" : "Unfriend"} ${person.name}?`} onClose={() => setConfirming(null)}
+          left={<button onClick={() => setConfirming(null)}>Cancel</button>}>
+          <Section footer={confirming === "block"
+            ? "You won't be friends, and they won't be able to find you or add you. They aren't told."
+            : "You'll stop seeing each other's recommendations. They aren't told."}>
+            <button className="row action destructive" onClick={() => {
+              setConfirming(null);
+              if (confirming === "block") store.block(id); else store.removeFriend(id);
+            }}>{confirming === "block" ? "Block" : "Unfriend"}</button>
           </Section>
         </Sheet>
       )}

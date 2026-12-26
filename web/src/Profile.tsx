@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { check, cleanUsername, photoURL, profileError, supabase, usernameProblem, type Person } from "./api";
 import { AddFriend } from "./Friends";
 import { RecommendationRow } from "./Recommendations";
@@ -23,7 +24,7 @@ export function ProfilePage() {
         <Section title="Friend requests">
           {store.people(store.incoming).map((person) => (
             <div key={person.id} className="row spread">
-              <PersonLabel person={person} />
+              <Link className="plain" to={`/people/${person.id}`}><PersonLabel person={person} /></Link>
               <span className="buttons">
                 <button className="pill" onClick={() => store.declineRequest(person.id)}>Decline</button>
                 <button className="pill filled" onClick={() => store.acceptFriend(person.id)}>Accept</button>
@@ -38,6 +39,7 @@ export function ProfilePage() {
         : "Your list is hidden. You still appear on other people's lists if they show theirs."}>
         <button className="row action" onClick={() => setSheet("add")}>Add Friend</button>
         <LinkRow to="/friends">View Friend List</LinkRow>
+        {store.blocked.length > 0 && <LinkRow to="/blocked">Blocked People</LinkRow>}
         <label className="row spread">Show My Friends
           <input type="checkbox" role="switch" className="switch" checked={me.shows_friends}
             onChange={(e) => store.setShowsFriends(e.target.checked)} />

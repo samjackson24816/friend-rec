@@ -23,6 +23,7 @@ svg { width: 1.25em; height: 1.25em; stroke-width: 1.75; flex: none; }
 h1, h2, h3 { font-size: inherit; font-weight: 600; }
 small { display: block; font-size: 15px; color: var(--muted); }
 :focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.plain { color: inherit; min-width: 0; }
 .muted { color: var(--muted); }
 .destructive, .row.destructive { color: var(--red); }
 .strong { font-weight: 600; }

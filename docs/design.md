@@ -69,6 +69,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - Photo, name and username, with **Edit**.
 - **Friend requests** with **Accept** and **Decline**, when there are any. The Profile tab shows how many.
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
+- **Blocked People**, in the Friends section, once you've blocked someone.
 - Your own recommendations, newest first.
 - **Sign Out** on the website. The app has **Reset Sample Data** instead, for testing only.
 
@@ -85,7 +86,9 @@ Editing a profile:
 - Their recommendations that you can see.
 - If you're friends, **What they can see from you**.
 - Their friend list, or a note that it is private.
-- **Add Friend**, **Accept Request**, **Cancel Request** or **Remove Friend**. Removing asks for confirmation.
+- **Add Friend**, **Accept Request** or **Cancel Request** if you aren't friends.
+- A ••• menu with **Unfriend**, if you're friends, and **Block**. Both ask for confirmation.
+- If you blocked them, only their photo, name, username and **Unblock**.
 
 ## Rules
 
@@ -135,9 +138,19 @@ Swiping and long-pressing don't suit a mouse, so the website uses menus.
 - Friendship always goes both ways.
 - **The other person has to accept.** Until then neither of you sees anything new. Either person can take the request back or decline it, and nobody is told. If you both ask, you become friends.
 - **People appear only when searched for,** by name or the start of a username, with at least two letters. Nobody can list everyone.
+- **Unfriending** hides each person's recommendations from the other. The other person isn't told, and either can ask again.
 - **Show My Friends** controls whether other people can see your friend list.
 - When a list is private, its friend and mutual counts are hidden too, because even a mutual count reveals part of the list.
 - Someone with a private list still appears on the lists of friends who show theirs. This was a deliberate choice.
+
+### Blocking
+
+- Blocking ends the friendship and removes any request between you.
+- **They can't find you.** To them, you aren't in search or on friend lists, your profile says "Person Not Found", and your comments and reactions are gone, even on their own recommendations.
+- **You don't see them either,** except in **Blocked People** and on your own recommendations. Your friends can still see their comments there, so you need to be able to delete them.
+- Mutual friends still see both of you.
+- They aren't told, but could work it out.
+- Unblocking doesn't make you friends again. Someone has to ask.
 
 ## Website
 
@@ -155,13 +168,14 @@ The website comes first so the idea can be tested with real people before paying
 | `profiles` | Name, username, photo, whether the friend list is shown |
 | `friendships` | One row per pair of friends |
 | `friend_requests` | Who asked whom |
+| `blocks` | Who blocked whom. Only the person who blocked can read it |
 | `recommendations` | Author, type, link, title, note, date, whether it is for all friends |
 | `recommendation_recipients` | The chosen friends, for limited recommendations |
 | `reactions` | Recommendation, person, 👀 or ❤️ |
 | `comments` | Recommendation, author, text, date |
 | `archives` | Recommendation and the person who archived it |
 
-The database enforces the rules above, not the pages. The rules are in [the first migration](../supabase/migrations/20261224000000_initial.sql) and checked by [the privacy tests](../supabase/tests/privacy.test.sql). In particular:
+The database enforces the rules above, not the pages. The rules are in [the migrations](../supabase/migrations) and checked by [the privacy tests](../supabase/tests/privacy.test.sql). In particular:
 
 - Signed-out visitors can read nothing except profile photos, if they have a photo's exact address.
 - Only the author can read `recommendation_recipients`, and only the person who archived can read `archives`.
@@ -171,6 +185,7 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 
 ### Things that differ from the app
 
+- **Blocking:** only on the website so far. The app has **Remove Friend** at the bottom of a profile instead of **Unfriend** in a menu.
 - **Accounts:** the app has none yet, so there is no sign-in, sign-out or email. It asks for a username the first time it opens. Its made-up people never answer requests, but one of them sends you one.
 - **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
 - **Page titles:** a browser can't read other websites' titles, so [a server function](../supabase/functions/page-title/index.ts) does. It requires sign-in and refuses private and internal addresses.
@@ -181,4 +196,4 @@ The database enforces the rules above, not the pages. The rules are in [the firs
 
 1. **Confirm before deleting a recommendation?** There is no undo, and its comments go with it.
 2. **Notifications** for new recommendations, comments and friend requests don't exist yet.
-3. **Blocking, reporting and deleting your account** don't exist yet. They should be settled before opening it to people you don't know.
+3. **Reporting and deleting your account** don't exist yet. They should be settled before opening it to people you don't know.

@@ -21,7 +21,7 @@ export function RecommendationRow({ rec, showsAuthor = true, full = false }: {
   // Authors see the full audience. Recipients only learn that it was limited, not who else got it.
   const recipients = store.people(rec.recipients.map((r) => r.person_id)).map((p) => p.name);
   const audience = rec.all_friends ? (isMine ? "Everyone" : null)
-    : isMine ? listNames(recipients) : "Shared with specific people";
+    : isMine ? listNames(recipients) || "Specific people" : "Shared with specific people";
 
   return (
     <article className={full ? "rec full" : "rec"}>
@@ -134,7 +134,9 @@ function Comments({ rec }: { rec: Recommendation }) {
           <div className="comment" key={comment.id}>
             <PersonAvatar person={author} />
             <div>
-              <p className="byline"><strong>{author?.name ?? "Unknown"}</strong> <Time date={comment.created_at} short /></p>
+              <p className="byline">{author && author.id !== store.myID
+                ? <Link className="plain" to={`/people/${author.id}`}><strong>{author.name}</strong></Link>
+                : <strong>{author?.name ?? "Unknown"}</strong>} <Time date={comment.created_at} short /></p>
               <p className="body">{comment.body}</p>
             </div>
             {store.canDelete(comment, rec) && (

@@ -121,7 +121,60 @@ select is((select count(*)::int from public.recommendations where author_id = pg
 select pg_temp.become(2);
 select is((select count(*)::int from public.recommendations where author_id = pg_temp.id(1)), 0, 'and yours from them');
 
+-- Blocking. Leo is friends with Sam and Maya, commented on Maya's Spirited Away, and has a private list.
+reset role;
+insert into public.friendships values (pg_temp.id(1), pg_temp.id(2)) on conflict do nothing;
+insert into public.reactions values (pg_temp.id(6), pg_temp.id(3), 'eyes');
+insert into public.comments (rec_id, author_id, body) values
+  (pg_temp.id(6), pg_temp.id(3), 'Leo on Sam''s'), (pg_temp.id(1), pg_temp.id(1), 'Sam on Maya''s'), (pg_temp.id(2), pg_temp.id(1), 'Sam on Leo''s');
+update public.recommendations set all_friends = true where id = pg_temp.id(6);
+set local role anon;
+select throws_ok('select * from public.blocks', '42501', null, 'signed out: no blocks');
+select throws_ok('select public.block_person(null)', '42501', null, 'signed out: no blocking');
+select pg_temp.become(1);
+select throws_ok($$ insert into public.blocks (blocker_id, blocked_id) values (pg_temp.id(1), pg_temp.id(3)) $$, '42501', null, 'no blocking directly');
+select throws_ok($$ select public.block_person(pg_temp.id(1)) $$, 'P0001', null, 'no blocking yourself');
+select lives_ok($$ select public.block_person(pg_temp.id(3)) $$, 'Sam blocks Leo');
+select lives_ok($$ select public.block_person(pg_temp.id(3)) $$, 'twice is fine');
+select ok(not pg_temp.id(3) = any (public.friend_ids(pg_temp.id(1))), 'which ends the friendship');
+select is((select count(*)::int from public.recommendations where author_id = pg_temp.id(3)), 0, 'and hides Leo''s recommendations');
+select is((select count(*)::int from public.comments where rec_id = pg_temp.id(1) and author_id = pg_temp.id(3)), 0, 'Leo''s comments on Maya''s are hidden');
+select is((select count(*)::int from public.reactions where rec_id = pg_temp.id(1) and person_id = pg_temp.id(3)), 0, 'and his reactions');
+select is((select count(*)::int from public.comments where rec_id = pg_temp.id(6) and author_id = pg_temp.id(3)), 1, 'but not on Sam''s own');
+select is((select count(*)::int from public.reactions where rec_id = pg_temp.id(6) and person_id = pg_temp.id(3)), 1, 'nor his reactions there');
+delete from public.comments where rec_id = pg_temp.id(6) and author_id = pg_temp.id(3);
+select is((select count(*)::int from public.comments where rec_id = pg_temp.id(6) and author_id = pg_temp.id(3)), 0, 'so Sam can delete them');
+select is((select count(*)::int from public.search_people('leop')), 0, 'Sam can''t find Leo');
+select is((select count(*)::int from public.people(array[pg_temp.id(3)])), 1, 'but has his name, to unblock him');
+select ok(not pg_temp.id(3) = any (public.friend_ids(pg_temp.id(2))), 'Leo is left out of Maya''s list');
+select throws_ok($$ select public.request_friend(pg_temp.id(3)) $$, 'P0001', null, 'no adding someone you blocked');
+
+select pg_temp.become(3);
+select is((select count(*)::int from public.blocks), 0, 'Leo isn''t told');
+delete from public.blocks where true;
+select is((select count(*)::int from public.recommendations where author_id = pg_temp.id(1)), 0, 'Leo can''t see Sam''s recommendations');
+select is((select count(*)::int from public.comments where author_id = pg_temp.id(1)), 0, 'or Sam''s comments, even on Leo''s own');
+select is((select count(*)::int from public.people(array[pg_temp.id(1)])), 0, 'or Sam''s profile');
+select is((select count(*)::int from public.search_people('sam')), 0, 'or find Sam');
+select is(public.friend_ids(pg_temp.id(1)), null, 'or see Sam''s friends');
+select ok(not pg_temp.id(1) = any (public.friend_ids(pg_temp.id(2))), 'or see Sam on Maya''s list');
+select throws_ok($$ select public.request_friend(pg_temp.id(1)) $$, 'P0001', null, 'or ask to be friends');
+select pg_temp.become(2);
+select is((select count(*)::int from public.comments where rec_id = pg_temp.id(1)), 2, 'Maya still sees both of them');
+
+select pg_temp.become(1);
+select is((select count(*)::int from public.blocks), 1, 'Leo couldn''t unblock himself');
+delete from public.blocks where blocked_id = pg_temp.id(3);
+select ok(not pg_temp.id(3) = any (public.friend_ids(pg_temp.id(1))), 'unblocking doesn''t bring the friendship back');
+select public.request_friend(pg_temp.id(3));
+select is((select count(*)::int from public.friend_requests where to_id = pg_temp.id(3)), 1, 'but Sam can ask again');
+select pg_temp.become(3);
+select public.block_person(pg_temp.id(1));
+select is((select count(*)::int from public.friend_requests), 0, 'blocking clears a request');
+select throws_ok($$ select public.accept_friend(pg_temp.id(1)) $$, 'P0001', null, 'so it can''t be accepted');
+
 -- Profiles
+select pg_temp.become(2);
 select throws_ok($$ update public.profiles set username = 'leop' $$, '23505', null, 'usernames are unique');
 select throws_ok($$ update public.profiles set username = 'Bad Name' $$, '23514', null, 'and well formed');
 select throws_ok($$ update public.profiles set photo_path = pg_temp.id(3) || '/x.jpg' $$, '23514', null, 'no using someone else''s photo');

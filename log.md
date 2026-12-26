@@ -47,6 +47,11 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Updated the iOS app to match the website: Add as its own page, friend requests, searching for people, picking a username, the empty screens and the wording. Connecting it to the real backend, with sign-in, is still to do.
 - Added a guide and script for working on the website from a Windows computer: `docs/windows.md`. It also covers keeping agents running all day and using local models. Not yet run on the real computer.
 
+## 2026-12-25
+
+- Added blocking to the website, and moved unfriending into the same ••• menu at the top of a person's profile. The rules are in the design doc under Blocking.
+- The iOS app doesn't have blocking yet.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.

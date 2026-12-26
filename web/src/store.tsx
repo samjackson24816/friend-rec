@@ -11,6 +11,8 @@ type Data = {
   incoming: string[];
   /// People you asked.
   outgoing: string[];
+  /// People you blocked. You can't tell who blocked you.
+  blocked: string[];
   /// Everything the database lets you see, newest first.
   recs: Recommendation[];
 };
@@ -26,9 +28,10 @@ function useStoreValue(myID: string, myEmail?: string) {
 
   const load = useCallback(async () => {
     const thisLoad = ++latestLoad.current;
-    const [friendships, requests, recs] = await Promise.all([
+    const [friendships, requests, blocks, recs] = await Promise.all([
       check(supabase.from("friendships").select("a, b")),
       check(supabase.from("friend_requests").select("from_id, to_id").order("created_at")),
+      check(supabase.from("blocks").select("blocked_id")),
       check(supabase.from("recommendations").select(recommendationColumns)
         .order("created_at", { ascending: false })
         .order("created_at", { referencedTable: "comments" })
@@ -37,14 +40,15 @@ function useStoreValue(myID: string, myEmail?: string) {
     const friendIDs = (friendships ?? []).map((f) => (f.a === myID ? f.b : f.a) as string);
     const incoming = (requests ?? []).filter((r) => r.to_id === myID).map((r) => r.from_id as string);
     const outgoing = (requests ?? []).filter((r) => r.from_id === myID).map((r) => r.to_id as string);
-    const ids = new Set([myID, ...friendIDs, ...incoming, ...outgoing, ...(recs ?? []).flatMap((r) => [
+    const blocked = (blocks ?? []).map((b) => b.blocked_id as string);
+    const ids = new Set([myID, ...friendIDs, ...incoming, ...outgoing, ...blocked, ...(recs ?? []).flatMap((r) => [
       r.author_id, ...r.recipients.map((p) => p.person_id), ...r.reactions.map((p) => p.person_id), ...r.comments.map((c) => c.author_id),
     ])]);
     const people: Person[] = await check(supabase.rpc("people", { ids: [...ids] })) ?? [];
     if (thisLoad !== latestLoad.current) return; // A newer load is on its way.
     setData((old) => ({
       people: { ...old?.people, ...Object.fromEntries(people.map((p) => [p.id, p])) },
-      friendIDs, incoming, outgoing, recs: recs ?? [],
+      friendIDs, incoming, outgoing, blocked, recs: recs ?? [],
     }));
     setProblem(null);
   }, [myID]);
@@ -96,12 +100,17 @@ function useStoreValue(myID: string, myEmail?: string) {
       friends: people(data?.friendIDs ?? []),
       incoming: data?.incoming ?? [],
       outgoing: data?.outgoing ?? [],
+      blocked: people(data?.blocked ?? []),
+      isBlocked: (id: string) => data?.blocked.includes(id) ?? false,
       isFriend: (id: string) => data?.friendIDs.includes(id) ?? false,
       requestFriend: (id: string) => change(supabase.rpc("request_friend", { person: id })),
       acceptFriend: (id: string) => change(supabase.rpc("accept_friend", { person: id })),
       declineRequest: (id: string) => change(supabase.from("friend_requests").delete().match({ from_id: id, to_id: myID })),
       cancelRequest: (id: string) => change(supabase.from("friend_requests").delete().match({ from_id: myID, to_id: id })),
       removeFriend: (id: string) => change(supabase.from("friendships").delete().match(pair(id))),
+      /// Also ends the friendship and any request.
+      block: (id: string) => change(supabase.rpc("block_person", { person: id })),
+      unblock: (id: string) => change(supabase.from("blocks").delete().match({ blocker_id: myID, blocked_id: id })),
       setShowsFriends: (value: boolean) => change(supabase.from("profiles").update({ shows_friends: value }).eq("id", myID)),
 
       // Recommendations
