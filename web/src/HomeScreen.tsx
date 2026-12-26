@@ -23,7 +23,7 @@ export function HomeScreenSteps({ onClose }: { onClose: () => void }) {
         <ol className="steps">
           <li className="row"><span>Open this site in <strong>Safari</strong>, if you aren't already.</span></li>
           <li className="row"><span>Tap <PageMenu /> next to the address, then <strong>Share</strong>. If you don't have that button, tap <Ellipsis role="img" aria-label="the More button" /> or <Share role="img" aria-label="the Share button" /> instead.</span></li>
-          <li className="row"><span>Scroll down and tap <strong>Add to Home Screen</strong>.</span></li>
+          <li className="row"><span>Tap <strong>View More</strong>, then <strong>Add to Home Screen</strong>. If you don't see View More, scroll down.</span></li>
           <li className="row"><span>Leave <strong>Open as Web App</strong> on, if you see it, and tap <strong>Add</strong>.</span></li>
         </ol>
       </Section>
