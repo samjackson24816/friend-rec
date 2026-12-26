@@ -165,7 +165,7 @@ Swiping and long-pressing don't suit a mouse, so the website uses menus.
 The website comes first so the idea can be tested with real people before paying for an Apple developer account. The code is in `web/` (React) and `supabase/` (database and server function).
 
 - **Backend:** Supabase, on its free plan. The iOS app will later use the same one.
-- **Sign-in:** Google. The same account will work in the iOS app. Sign in with Apple is added there later and linked to the existing account. The local version signs in as made-up people instead.
+- **Sign-in:** Google. The same account will work in the iOS app. Sign in with Apple is added there later and linked to the existing account. The website sends people to Google and straight back, not through Supabase, so Google shows the website's address. Each address the site runs at has to be listed in Google Cloud. The local version signs in as made-up people instead.
 - **Hosting:** Vercel, on its free plan for personal projects. It builds the `web` folder from GitHub on every push.
 - **Address:** https://friend-rec.vercel.app, open to anyone with a Google account.
 

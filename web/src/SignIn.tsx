@@ -1,11 +1,20 @@
 import type { User } from "@supabase/supabase-js";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { check, cleanUsername, profileError, supabase, usernameProblem } from "./api";
+import { finished, isBackFromGoogle, startGoogle } from "./google";
 import { Section } from "./ui";
 
 export function SignIn() {
   const [problem, setProblem] = useState<string | null>(null);
+  const [isFinishing, setFinishing] = useState(isBackFromGoogle);
+  useEffect(() => {
+    finished.then((worked) => {
+      setFinishing(false);
+      if (!worked) setProblem("Couldn't sign in. Try again.");
+    });
+  }, []);
   const report = ({ error }: { error: { message: string } | null }) => { if (error) setProblem("Couldn't sign in. Try again."); };
+  if (isFinishing) return <main className="signin"><p className="muted">Signing in…</p></main>;
   return (
     <main className="signin">
       <h1>Friend Rec</h1>
@@ -13,9 +22,7 @@ export function SignIn() {
       {problem && <p className="error" role="alert">{problem}</p>}
       {import.meta.env.DEV
         ? <TestAccounts onResult={report} />
-        : <button className="big" onClick={() => supabase.auth.signInWithOAuth({
-            provider: "google", options: { redirectTo: window.location.origin },
-          }).then(report)}>Continue with Google</button>}
+        : <button className="big" onClick={() => startGoogle().catch(() => setProblem("Couldn't sign in. Try again."))}>Continue with Google</button>}
       <p className="privacy muted">By continuing, you agree to the <a href="/privacy.html">Privacy Policy</a>.</p>
     </main>
   );
