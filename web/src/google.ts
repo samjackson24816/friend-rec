@@ -14,6 +14,7 @@ export async function startGoogle() {
   window.location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({
     client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID, redirect_uri: window.location.origin + "/",
     response_type: "id_token", scope: "openid email profile", nonce: hashed, state,
+    prompt: "select_account", // Otherwise Google may reuse the last account without asking.
   }));
 }
 
