@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import { check, supabase, type Person } from "./api";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
@@ -94,6 +94,7 @@ export function AddFriend({ onClose }: { onClose: () => void }) {
 
 export function PersonPage() {
   const id = useParams().id!;
+  if (id === useStore().myID) return <Navigate to="/profile" replace />;
   return <PersonDetails key={id} id={id} />;
 }
 
@@ -113,10 +114,12 @@ function PersonDetails({ id }: { id: string }) {
     let isCurrent = true;
     (async () => {
       const ids: string[] | null = await check(supabase.rpc("friend_ids", { person: id }));
-      const people: Person[] = await check(supabase.rpc("people", { ids: [id, ...(ids ?? [])] }));
+      const asked = [id, ...(ids ?? [])];
+      const people: Person[] = await check(supabase.rpc("people", { ids: asked }));
       if (!isCurrent) return;
-      addPeople(people);
+      addPeople(asked, people);
       setFriendIDs(ids);
+      setFailed(false);
     })().catch(() => { if (isCurrent) setFailed(true); });
     return () => { isCurrent = false; };
   }, [id, isFriend, isBlocked]);
@@ -144,7 +147,7 @@ function PersonDetails({ id }: { id: string }) {
   const yours = store.visibleTo(id);
   const mutual = friendIDs?.filter(store.isFriend).length;
   return (
-    <Page title={person.name} back right={id !== store.myID && (
+    <Page title={person.name} back right={(
       <Menu label={`Options for ${person.name}`} items={[
         ...(isFriend ? [{ label: "Unfriend", destructive: true, action: () => setConfirming("unfriend") }] : []),
         { label: "Block", destructive: true, action: () => setConfirming("block") },
@@ -181,7 +184,7 @@ function PersonDetails({ id }: { id: string }) {
           : <LinkRow key={other.id} to={`/people/${other.id}`}><PersonLabel person={other} /></LinkRow>)}
       </Section>
 
-      {!isFriend && id !== store.myID && <Section><FriendButton id={id} className="row action" long /></Section>}
+      {!isFriend && <Section><FriendButton id={id} className="row action" long /></Section>}
       {confirming && (
         <Sheet title={`${confirming === "block" ? "Block" : "Unfriend"} ${person.name}?`} onClose={() => setConfirming(null)}
           left={<button onClick={() => setConfirming(null)}>Cancel</button>}>

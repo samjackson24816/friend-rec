@@ -57,7 +57,8 @@ async function fetchTitle(url: URL): Promise<string | null> {
       return null;
     }
     const title = titleFrom(await readStart(response));
-    return title ? decodeEntities(title).replace(/\s+/g, " ").trim().slice(0, 300) || null : null;
+    // Spreading keeps an emoji at the cutoff whole.
+    return title ? [...decodeEntities(title).replace(/\s+/g, " ").trim()].slice(0, 300).join("") || null : null;
   }
   return null;
 }

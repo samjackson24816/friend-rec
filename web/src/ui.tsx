@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { photoURL, type Person } from "./api";
+import { useStore } from "./store";
 
 /// A round profile picture, or initials for people without one.
 export function Avatar({ name, src, size = 36 }: { name: string; src?: string | null; size?: number }) {
@@ -112,6 +113,17 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
   );
 }
 
+/// Says when something failed. Sheets show it too, since they cover the page.
+export function Problem() {
+  const store = useStore();
+  return store.problem && (
+    <p className="problem" role="alert">{store.problem} <button onClick={() => {
+      store.clearProblem();
+      store.load();
+    }}>OK</button></p>
+  );
+}
+
 /// A form or list over the current page. With `keepOpen`, Escape doesn't throw away what was typed.
 export function Sheet({ title, onClose, left, right, keepOpen, children }: {
   title: string; onClose: () => void; left?: ReactNode; right?: ReactNode; keepOpen?: boolean; children: ReactNode;
@@ -128,9 +140,15 @@ export function Sheet({ title, onClose, left, right, keepOpen, children }: {
         if (e.target !== e.currentTarget) return; // From the file picker inside.
         e.preventDefault();
         if (!keepOpen) onClose();
+      }}
+      onClose={() => {
+        // Browsers close it anyway when Escape is pressed twice.
+        if (dialog.current?.open) return;
+        if (keepOpen) dialog.current?.showModal(); else onClose();
       }}>
       <header className="bar"><div>{left}</div><h1>{title}</h1><div>{right}</div></header>
       <div className="sheet">{children}</div>
+      <Problem />
     </dialog>
   );
 }

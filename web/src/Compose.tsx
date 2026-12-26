@@ -5,9 +5,12 @@ import { guessType, mediaTypes, parseLink, siteName, type MediaType } from "./me
 import { useStore } from "./store";
 import { Page, PersonLabel, Section, Sheet } from "./ui";
 
+/// A title that was filled in from a link rather than typed.
+type Fetched = { address: string; title: string };
+
 /// What's typed on the Add tab, kept while you look at other tabs.
 export type Draft = {
-  link: string; title: string; pickedType?: MediaType; note: string; allFriends: boolean; selected: Set<string>;
+  link: string; title: string; fetched: Fetched | null; pickedType?: MediaType; note: string; allFriends: boolean; selected: Set<string>;
 };
 export type DraftRef = { current: Draft | null };
 
@@ -35,7 +38,6 @@ export function Compose({ editing, draft, onClose, onSaved }: {
   const [allFriends, setAllFriends] = useState(kept?.allFriends ?? editing?.all_friends ?? true);
   const [selected, setSelected] = useState(() => kept?.selected ?? new Set(editing?.recipients.map((r) => r.person_id)));
   const [isSaving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   const url = parseLink(link);
   const address = url?.href;
@@ -48,26 +50,27 @@ export function Compose({ editing, draft, onClose, onSaved }: {
   const hasChanges = start !== JSON.stringify([link, title, note, type, allFriends, chosen]);
 
   const isEmpty = !link && !title && !note && !pickedType && allFriends;
+  const fetched = useRef(kept?.fetched ?? null);
   useEffect(() => {
-    if (draft) draft.current = { link, title, pickedType, note, allFriends, selected };
+    if (draft) draft.current = { link, title, fetched: fetched.current, pickedType, note, allFriends, selected };
   }, [draft, link, title, pickedType, note, allFriends, selected]);
 
   // Fills in the page's title once typing pauses, unless you wrote your own.
   const titleNow = useRef(title);
   titleNow.current = title;
-  const fetchedTitle = useRef<string | null>(null);
   useEffect(() => {
-    if (fetchedTitle.current !== null && titleNow.current === fetchedTitle.current) {
+    if (fetched.current && fetched.current.address === address) return; // Back from another tab.
+    if (fetched.current && titleNow.current === fetched.current.title) {
       setTitle("");
       titleNow.current = "";
     }
-    fetchedTitle.current = null;
+    fetched.current = null;
     if (!address || titleNow.current) return;
     let isCurrent = true;
     const timer = setTimeout(async () => {
       const { data } = await supabase.functions.invoke("page-title", { body: { url: address } });
       if (!isCurrent || !data?.title || titleNow.current) return;
-      fetchedTitle.current = data.title;
+      fetched.current = { address, title: data.title };
       setTitle(data.title);
     }, 700);
     return () => { isCurrent = false; clearTimeout(timer); };
@@ -76,20 +79,17 @@ export function Compose({ editing, draft, onClose, onSaved }: {
   async function save() {
     if (!canPost) return;
     setSaving(true);
-    setFailed(false);
     const saved = await store.save(editing?.id ?? null, {
       type, url: address ?? null, title: title.trim() || siteName(address!), note: note.trim(),
       all_friends: allFriends, recipients: allFriends ? [] : chosen,
     });
     setSaving(false);
-    if (!saved) return setFailed(true);
-    onSaved();
+    if (saved) onSaved();
   }
 
   const saveButton = <button className="strong" disabled={!canPost} onClick={save}>{editing ? "Save" : "Post"}</button>;
   const form = (
     <>
-      {failed && <p className="error" role="alert">That didn't save. Try again.</p>}
       <Section footer={hasBadLink ? "Enter a web link, like example.com/article." : "Add a link, or just type a title."}>
         <input className="row" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={2000}
           placeholder="Link (optional)" aria-label="Link (optional)" value={link} onChange={(e) => setLink(e.target.value)} />

@@ -120,7 +120,8 @@ function Comments({ rec }: { rec: Recommendation }) {
   async function send() {
     if (!draft.trim() || isSending) return;
     setSending(true);
-    if (await store.addComment(rec, draft)) setDraft("");
+    setDraft(""); // Now, so anything typed while it sends is kept.
+    if (!await store.addComment(rec, draft)) setDraft((newer) => (newer ? `${draft}\n${newer}` : draft));
     setSending(false);
   }
 

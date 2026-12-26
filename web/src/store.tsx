@@ -17,17 +17,26 @@ type Data = {
   recs: Recommendation[];
 };
 
+const loadProblem = "Couldn't load. Check your connection.";
+
+/// Adds the people found, and drops any that were asked for but aren't there, such as someone who blocked you.
+function withPeople(old: Data["people"] | undefined, asked: string[], found: Person[]) {
+  const people = { ...old };
+  for (const id of asked) delete people[id];
+  for (const person of found) people[person.id] = person;
+  return people;
+}
+
 function useStoreValue(myID: string, myEmail?: string) {
   const [data, setData] = useState<Data | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const latestLoad = useRef(0);
+  const underway = useRef(new Set<string>());
 
-  const addPeople = (people: Person[]) => setData((old) => old && {
-    ...old, people: { ...old.people, ...Object.fromEntries(people.map((p) => [p.id, p])) },
-  });
+  const addPeople = (asked: string[], found: Person[]) =>
+    setData((old) => old && { ...old, people: withPeople(old.people, asked, found) });
 
-  const load = useCallback(async () => {
-    const thisLoad = ++latestLoad.current;
+  const fetchAll = useCallback(async () => {
     const [friendships, requests, blocks, recs] = await Promise.all([
       check(supabase.from("friendships").select("a, b")),
       check(supabase.from("friend_requests").select("from_id, to_id").order("created_at")),
@@ -41,22 +50,29 @@ function useStoreValue(myID: string, myEmail?: string) {
     const incoming = (requests ?? []).filter((r) => r.to_id === myID).map((r) => r.from_id as string);
     const outgoing = (requests ?? []).filter((r) => r.from_id === myID).map((r) => r.to_id as string);
     const blocked = (blocks ?? []).map((b) => b.blocked_id as string);
-    const ids = new Set([myID, ...friendIDs, ...incoming, ...outgoing, ...blocked, ...(recs ?? []).flatMap((r) => [
+    const ids = [...new Set([myID, ...friendIDs, ...incoming, ...outgoing, ...blocked, ...(recs ?? []).flatMap((r) => [
       r.author_id, ...r.recipients.map((p) => p.person_id), ...r.reactions.map((p) => p.person_id), ...r.comments.map((c) => c.author_id),
-    ])]);
-    const people: Person[] = await check(supabase.rpc("people", { ids: [...ids] })) ?? [];
-    if (thisLoad !== latestLoad.current) return; // A newer load is on its way.
-    setData((old) => ({
-      people: { ...old?.people, ...Object.fromEntries(people.map((p) => [p.id, p])) },
-      friendIDs, incoming, outgoing, blocked, recs: recs ?? [],
-    }));
-    setProblem(null);
+    ])])];
+    const people: Person[] = await check(supabase.rpc("people", { ids })) ?? [];
+    return { ids, people, friendIDs, incoming, outgoing, blocked, recs: recs ?? [] };
   }, [myID]);
 
+  /// Never throws: a failure is shown as a problem.
+  const load = useCallback(async () => {
+    const thisLoad = ++latestLoad.current;
+    const isLatest = () => thisLoad === latestLoad.current; // Otherwise a newer load is on its way.
+    try {
+      const { ids, people, ...rest } = await fetchAll();
+      if (!isLatest()) return;
+      setData((old) => ({ ...rest, people: withPeople(old?.people, ids, people) }));
+      setProblem((old) => (old === loadProblem ? null : old)); // Leaves up what a failed change said.
+    } catch {
+      if (isLatest()) setProblem(loadProblem);
+    }
+  }, [fetchAll]);
+
   useEffect(() => {
-    const refresh = () => {
-      if (!document.hidden) load().catch(() => setProblem("Couldn't load. Check your connection."));
-    };
+    const refresh = () => { if (!document.hidden) load(); };
     refresh();
     document.addEventListener("visibilitychange", refresh);
     return () => document.removeEventListener("visibilitychange", refresh);
@@ -64,16 +80,22 @@ function useStoreValue(myID: string, myEmail?: string) {
 
   return useMemo(() => {
     /// Makes a change, then reloads so the page shows what the database has. False if it failed.
-    async function change(request: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
+    /// A second tap on the same thing (the same `key`) is ignored until the first is done.
+    async function change(key: string, request: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
+      if (underway.current.has(key)) return false; // The request is only sent once awaited.
+      underway.current.add(key);
+      setProblem(null);
       try {
         await check(request);
+        await load();
+        return true;
       } catch {
         setProblem("That didn't work. Try again.");
-        load().catch(() => {});
+        load();
         return false;
+      } finally {
+        underway.current.delete(key);
       }
-      await load().catch(() => setProblem("Couldn't load. Check your connection."));
-      return true;
     }
 
     const recs = data?.recs ?? [];
@@ -103,15 +125,15 @@ function useStoreValue(myID: string, myEmail?: string) {
       blocked: people(data?.blocked ?? []),
       isBlocked: (id: string) => data?.blocked.includes(id) ?? false,
       isFriend: (id: string) => data?.friendIDs.includes(id) ?? false,
-      requestFriend: (id: string) => change(supabase.rpc("request_friend", { person: id })),
-      acceptFriend: (id: string) => change(supabase.rpc("accept_friend", { person: id })),
-      declineRequest: (id: string) => change(supabase.from("friend_requests").delete().match({ from_id: id, to_id: myID })),
-      cancelRequest: (id: string) => change(supabase.from("friend_requests").delete().match({ from_id: myID, to_id: id })),
-      removeFriend: (id: string) => change(supabase.from("friendships").delete().match(pair(id))),
+      requestFriend: (id: string) => change(`person ${id}`, supabase.rpc("request_friend", { person: id })),
+      acceptFriend: (id: string) => change(`person ${id}`, supabase.rpc("accept_friend", { person: id })),
+      declineRequest: (id: string) => change(`person ${id}`, supabase.from("friend_requests").delete().match({ from_id: id, to_id: myID })),
+      cancelRequest: (id: string) => change(`person ${id}`, supabase.from("friend_requests").delete().match({ from_id: myID, to_id: id })),
+      removeFriend: (id: string) => change(`person ${id}`, supabase.from("friendships").delete().match(pair(id))),
       /// Also ends the friendship and any request.
-      block: (id: string) => change(supabase.rpc("block_person", { person: id })),
-      unblock: (id: string) => change(supabase.from("blocks").delete().match({ blocker_id: myID, blocked_id: id })),
-      setShowsFriends: (value: boolean) => change(supabase.from("profiles").update({ shows_friends: value }).eq("id", myID)),
+      block: (id: string) => change(`person ${id}`, supabase.rpc("block_person", { person: id })),
+      unblock: (id: string) => change(`person ${id}`, supabase.from("blocks").delete().match({ blocker_id: myID, blocked_id: id })),
+      setShowsFriends: (value: boolean) => change("shows friends", supabase.from("profiles").update({ shows_friends: value }).eq("id", myID)),
 
       // Recommendations
       rec: (id: string) => recs.find((r) => r.id === id),
@@ -123,21 +145,21 @@ function useStoreValue(myID: string, myEmail?: string) {
       visibleTo: (id: string) => recs.filter((r) =>
         r.author_id === myID && (r.all_friends || r.recipients.some((p) => p.person_id === id))),
       isArchived,
-      toggleArchived: (rec: Recommendation) => change(isArchived(rec)
+      toggleArchived: (rec: Recommendation) => change(`archive ${rec.id}`, isArchived(rec)
         ? supabase.from("archives").delete().match({ rec_id: rec.id, person_id: myID })
         : supabase.from("archives").insert({ rec_id: rec.id })),
-      save: (id: string | null, draft: Draft) => change(supabase.rpc("save_recommendation", { rec: id, ...draft })),
-      remove: (rec: Recommendation) => change(supabase.from("recommendations").delete().eq("id", rec.id)),
+      save: (id: string | null, draft: Draft) => change(`save ${id}`, supabase.rpc("save_recommendation", { rec: id, ...draft })),
+      remove: (rec: Recommendation) => change(`remove ${rec.id}`, supabase.from("recommendations").delete().eq("id", rec.id)),
 
       // Reactions and comments
       toggleReaction: (rec: Recommendation, kind: Reaction) =>
-        change(rec.reactions.some((r) => r.person_id === myID && r.kind === kind)
+        change(`${kind} ${rec.id}`, rec.reactions.some((r) => r.person_id === myID && r.kind === kind)
           ? supabase.from("reactions").delete().match({ rec_id: rec.id, person_id: myID, kind })
           : supabase.from("reactions").insert({ rec_id: rec.id, kind })),
       addComment: (rec: Recommendation, body: string) =>
-        change(supabase.from("comments").insert({ rec_id: rec.id, body: body.trim() })),
+        change(`comment ${rec.id}`, supabase.from("comments").insert({ rec_id: rec.id, body: body.trim() })),
       canDelete: (comment: Comment, rec: Recommendation) => comment.author_id === myID || rec.author_id === myID,
-      removeComment: (comment: Comment) => change(supabase.from("comments").delete().eq("id", comment.id)),
+      removeComment: (comment: Comment) => change(`remove ${comment.id}`, supabase.from("comments").delete().eq("id", comment.id)),
     };
   }, [data, problem, load, myID, myEmail]);
 }

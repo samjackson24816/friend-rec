@@ -53,14 +53,16 @@ function safeDecode(text: string) {
   try { return decodeURIComponent(text); } catch { return text; }
 }
 
-/// Accepts "example.com/x" as well as full web addresses. Returns null for anything else.
+/// Accepts "example.com/x" as well as full web addresses. Returns null for anything else, including
+/// email addresses and links too long for the database.
 export function parseLink(text: string): URL | null {
   const trimmed = text.trim();
   if (!trimmed || /\s/.test(trimmed)) return null;
   try {
-    const url = new URL(trimmed.includes("://") ? trimmed : "https://" + trimmed);
+    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed);
     const host = url.hostname;
-    const valid = ["http:", "https:"].includes(url.protocol) && host.includes(".") && !host.startsWith(".") && !host.endsWith(".");
+    const valid = ["http:", "https:"].includes(url.protocol) && host.includes(".") && !host.startsWith(".") && !host.endsWith(".")
+      && !url.username && !url.password && url.href.length <= 2000;
     return valid ? url : null;
   } catch {
     return null;

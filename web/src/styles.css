@@ -176,4 +176,6 @@ option { background: var(--fill); color: #fff; }
 @media (max-width: 600px) {
   dialog { width: 100%; height: calc(100dvh - 24px); margin: auto 0 0; border-radius: 28px 28px 0 0; }
 }
+/* Very narrow phones: put Decline and Accept under the name. */
+@media (max-width: 360px) { .spread:has(.buttons) { flex-wrap: wrap; } .spread .buttons { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

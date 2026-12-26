@@ -103,13 +103,13 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
       return;
     }
     if (me.photo_path && me.photo_path !== path) files.remove([me.photo_path]);
-    await store.load().catch(() => {});
+    await store.load();
     onClose();
   }
 
   return (
     <Sheet title="Edit Profile" onClose={onClose}
-      keepOpen={name !== me.name || username !== me.username || newPhoto !== null}
+      keepOpen={name !== me.name || username !== me.username || newPhoto !== null || (!photo && !!me.photo_path)}
       left={<button onClick={onClose}>Cancel</button>}
       right={<button className="strong" disabled={!name.trim() || !!invalid || isSaving} onClick={save}>Save</button>}>
       {problem && <p className="error" role="alert">{problem}</p>}
@@ -117,7 +117,10 @@ function EditProfile({ me, onClose }: { me: Person; onClose: () => void }) {
         <label className="row photo">
           <Avatar name={name} src={photo} size={96} />
           <span className="link">{photo ? "Change Photo" : "Add Photo"}</span>
-          <input type="file" accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
+          <input type="file" accept="image/*" onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = ""; // So the same photo can be picked again after removing it.
+          }} />
         </label>
         {photo && <button className="row action destructive" onClick={() => { setPhoto(null); setNewPhoto(null); }}>Remove Photo</button>}
       </Section>

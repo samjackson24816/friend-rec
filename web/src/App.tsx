@@ -10,7 +10,7 @@ import { ProfilePage } from "./Profile";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
 import { ChooseUsername, hasChosenUsername, SignIn } from "./SignIn";
 import { StoreProvider, useStore } from "./store";
-import { Empty, Page, Section } from "./ui";
+import { Empty, Page, Problem, Section } from "./ui";
 
 /// Opens the form to edit one of your recommendations.
 const EditContext = createContext<(rec: Recommendation) => void>(() => {});
@@ -57,12 +57,7 @@ function Layout() {
 
   return (
     <EditContext value={setEditing}>
-      {store.problem && (
-        <p className="problem" role="alert">{store.problem} <button onClick={() => {
-          store.clearProblem();
-          store.load().catch(() => {});
-        }}>OK</button></p>
-      )}
+      <Problem />
       {store.isLoaded && store.me && <Outlet context={draft} />}
       {/* The comment box takes this spot on a recommendation's own page. */}
       {!isReading && (

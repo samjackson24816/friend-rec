@@ -56,6 +56,8 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Added a local coding model for 8 GB graphics cards. It passed one small practice task, after fixing a bug its own tests found.
 - The Windows computer was freezing because of saved school network drives it couldn't reach. The guide now covers this.
 
+- Checked the whole website in a browser for bugs and fixed what turned up: error messages that vanished or left a blank page, errors from double taps, edits lost by pressing Escape twice, and smaller problems with links, titles, comments and photos.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.
