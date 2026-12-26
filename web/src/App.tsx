@@ -6,6 +6,7 @@ import { RouterProvider } from "react-router/dom";
 import { supabase, type Recommendation } from "./api";
 import { AddPage, Compose, type Draft } from "./Compose";
 import { AddFriend, BlockedPage, FriendsPage, PersonPage } from "./Friends";
+import { HomeScreenSteps, shouldOfferHomeScreen } from "./HomeScreen";
 import { ProfilePage } from "./Profile";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
 import { ChooseUsername, hasChosenUsername, SignIn } from "./SignIn";
@@ -52,6 +53,7 @@ function Layout() {
   const store = useStore();
   const isReading = useMatch("/recs/:id");
   const [editing, setEditing] = useState<Recommendation | null>(null);
+  const [isOffering, setOffering] = useState(shouldOfferHomeScreen);
   const stopEditing = () => setEditing(null);
   const draft = useRef<Draft | null>(null);
 
@@ -72,6 +74,7 @@ function Layout() {
         </nav>
       )}
       {editing && <Compose editing={editing} onClose={stopEditing} onSaved={stopEditing} />}
+      {store.isLoaded && store.me && isOffering && <HomeScreenSteps isOffer onClose={() => setOffering(false)} />}
       <ScrollRestoration />
     </EditContext>
   );
