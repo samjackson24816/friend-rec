@@ -12,7 +12,7 @@ Needs Node and Docker Desktop. On Windows, follow [the Windows guide](../docs/wi
 | `npm run db:reset` | Puts the made-up data back |
 | `npm run db:stop` | Stops the database |
 
-Pushing to `main` updates the site but not the online database. If there's a new file in `supabase/migrations`, run `npx supabase db push --workdir ..` first (after `npx supabase login` and `npx supabase link --workdir .. --project-ref zfbfocqgsirwbhtctpqs`, once per computer).
+Pushing to `main` updates the site but not the online database. If there's a new file in `supabase/migrations`, run `npx supabase db push --remote --workdir ..` first (after `npx supabase login` and `npx supabase link --workdir .. --project-ref zfbfocqgsirwbhtctpqs`, once per computer).
 
 Pick a test person on the sign-in page. To see both sides of something, use a private window for a second person.
 
