@@ -5,7 +5,7 @@ import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch
 import { RouterProvider } from "react-router/dom";
 import { supabase, type Recommendation } from "./api";
 import { AddPage, Compose, type Draft } from "./Compose";
-import { AddFriend, BlockedPage, FriendsPage, PersonPage } from "./Friends";
+import { AddFriend, BlockedPage, FriendsPage, PersonPage, RequestsPage } from "./Friends";
 import { HomeScreenSteps, shouldOfferHomeScreen } from "./HomeScreen";
 import { ProfilePage } from "./Profile";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
@@ -26,6 +26,8 @@ const router = createBrowserRouter([{
     { path: "/recs/:id", element: <RecommendationPage /> },
     { path: "/profile", element: <ProfilePage /> },
     { path: "/friends", element: <FriendsPage /> },
+    { path: "/requests", element: <RequestsPage key="incoming" kind="incoming" /> },
+    { path: "/requests/sent", element: <RequestsPage key="outgoing" kind="outgoing" /> },
     { path: "/blocked", element: <BlockedPage /> },
     { path: "/people/:id", element: <PersonPage /> },
     { path: "*", element: <Page title="Not Found" back><Empty title="Page Not Found" /></Page> },

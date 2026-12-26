@@ -1,6 +1,6 @@
 import { Lock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { check, supabase, type Person } from "./api";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
@@ -17,6 +17,54 @@ export function FriendsPage() {
         : <Section>{store.friends.map((f) => <LinkRow key={f.id} to={`/people/${f.id}`}><PersonLabel person={f} /></LinkRow>)}</Section>}
       {isAdding && <AddFriend onClose={() => setAdding(false)} />}
     </Page>
+  );
+}
+
+const requestPages = {
+  incoming: { path: "/requests", title: "Friend Requests", heading: "Friend requests" },
+  outgoing: { path: "/requests/sent", title: "Requests Sent", heading: "Requests you sent" },
+};
+type RequestKind = keyof typeof requestPages;
+
+/// Requests waiting on Profile: up to three, then a link to the rest.
+export function Requests({ kind }: { kind: RequestKind }) {
+  const store = useStore();
+  const people = store.people(store[kind]);
+  const { path, heading } = requestPages[kind];
+  if (people.length === 0) return null;
+  return (
+    <Section title={heading}>
+      {people.slice(0, 3).map((person) => <RequestRow key={person.id} kind={kind} person={person} />)}
+      {people.length > 3 && <LinkRow to={path}>View All ({people.length})</LinkRow>}
+    </Section>
+  );
+}
+
+/// All of them, opened from Profile.
+export function RequestsPage({ kind }: { kind: RequestKind }) {
+  const store = useStore();
+  const people = store.people(store[kind]);
+  return (
+    <Page title={requestPages[kind].title} back>
+      {people.length === 0
+        ? <Empty title="No Requests Waiting" />
+        : <Section>{people.map((person) => <RequestRow key={person.id} kind={kind} person={person} />)}</Section>}
+    </Page>
+  );
+}
+
+function RequestRow({ kind, person }: { kind: RequestKind; person: Person }) {
+  const store = useStore();
+  return (
+    <div className="row spread">
+      <Link className="plain" to={`/people/${person.id}`}><PersonLabel person={person} /></Link>
+      {kind === "incoming"
+        ? <span className="buttons">
+            <button className="pill" onClick={() => store.declineRequest(person.id)}>Decline</button>
+            <button className="pill filled" onClick={() => store.acceptFriend(person.id)}>Accept</button>
+          </span>
+        : <button className="pill" aria-label={`Cancel request to ${person.name}`} onClick={() => store.cancelRequest(person.id)}>Cancel</button>}
+    </div>
   );
 }
 

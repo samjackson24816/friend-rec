@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import { check, cleanUsername, photoURL, profileError, supabase, usernameProblem, type Person } from "./api";
-import { AddFriend } from "./Friends";
+import { AddFriend, Requests } from "./Friends";
 import { canAddToHomeScreen, HomeScreenSteps } from "./HomeScreen";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
-import { Avatar, LinkRow, Page, PersonAvatar, PersonLabel, Section, Sheet } from "./ui";
+import { Avatar, LinkRow, Page, PersonAvatar, Section, Sheet } from "./ui";
 
 export function ProfilePage() {
   const store = useStore();
@@ -21,30 +20,8 @@ export function ProfilePage() {
         </div>
       </Section>
 
-      {store.incoming.length > 0 && (
-        <Section title="Friend requests">
-          {store.people(store.incoming).map((person) => (
-            <div key={person.id} className="row spread">
-              <Link className="plain" to={`/people/${person.id}`}><PersonLabel person={person} /></Link>
-              <span className="buttons">
-                <button className="pill" onClick={() => store.declineRequest(person.id)}>Decline</button>
-                <button className="pill filled" onClick={() => store.acceptFriend(person.id)}>Accept</button>
-              </span>
-            </div>
-          ))}
-        </Section>
-      )}
-
-      {store.outgoing.length > 0 && (
-        <Section title="Requests you sent">
-          {store.people(store.outgoing).map((person) => (
-            <div key={person.id} className="row spread">
-              <Link className="plain" to={`/people/${person.id}`}><PersonLabel person={person} /></Link>
-              <button className="pill" aria-label={`Cancel request to ${person.name}`} onClick={() => store.cancelRequest(person.id)}>Cancel</button>
-            </div>
-          ))}
-        </Section>
-      )}
+      <Requests kind="incoming" />
+      <Requests kind="outgoing" />
 
       <Section title="Friends" footer={me.shows_friends
         ? "Anyone can see your list."
