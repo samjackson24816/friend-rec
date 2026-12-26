@@ -71,6 +71,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
 - **Blocked People**, in the Friends section, once you've blocked someone.
 - Your own recommendations, newest first.
+- **Add to Home Screen** on the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon.
 - **Sign Out** on the website. The app has **Reset Sample Data** instead, for testing only.
 
 Editing a profile:

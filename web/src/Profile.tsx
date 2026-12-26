@@ -2,13 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { check, cleanUsername, photoURL, profileError, supabase, usernameProblem, type Person } from "./api";
 import { AddFriend } from "./Friends";
+import { canAddToHomeScreen, HomeScreenSteps } from "./HomeScreen";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
 import { Avatar, LinkRow, Page, PersonAvatar, PersonLabel, Section, Sheet } from "./ui";
 
 export function ProfilePage() {
   const store = useStore();
-  const [sheet, setSheet] = useState<"edit" | "add" | null>(null);
+  const [sheet, setSheet] = useState<"edit" | "add" | "homeScreen" | null>(null);
   const me = store.me!;
   return (
     <Page title="Profile" right={<button onClick={() => setSheet("edit")}>Edit</button>}>
@@ -52,10 +53,12 @@ export function ProfilePage() {
       </Section>
 
       <Section>
+        {canAddToHomeScreen() && <button className="row action" onClick={() => setSheet("homeScreen")}>Add to Home Screen</button>}
         <button className="row action destructive" onClick={() => supabase.auth.signOut({ scope: "local" })}>Sign Out</button>
       </Section>
       {sheet === "edit" && <EditProfile me={me} onClose={() => setSheet(null)} />}
       {sheet === "add" && <AddFriend onClose={() => setSheet(null)} />}
+      {sheet === "homeScreen" && <HomeScreenSteps onClose={() => setSheet(null)} />}
     </Page>
   );
 }

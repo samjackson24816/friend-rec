@@ -58,6 +58,8 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 
 - Checked the whole website in a browser for bugs and fixed what turned up: error messages that vanished or left a blank page, errors from double taps, edits lost by pressing Escape twice, and smaller problems with links, titles, comments and photos.
 
+- Added steps on Profile for adding the website to an iPhone's Home Screen, with a simple icon. It opens full screen from there. Not yet tried on a real iPhone, including Google sign-in.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.

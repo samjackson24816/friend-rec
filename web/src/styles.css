@@ -159,6 +159,12 @@ option { background: var(--fill); color: #fff; }
 .photo:has(:focus-visible) { outline: 2px solid var(--tint); }
 .link { color: var(--tint); }
 .search { width: 100%; margin-bottom: 16px; padding: 10px 14px; border-radius: 14px; background: var(--fill); }
+.steps-intro { margin-bottom: 16px; }
+.steps { padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li + li { border-top: 1px solid var(--line); }
+.steps li::before { content: counter(step); flex: none; width: 1em; color: var(--muted); font-weight: 600; }
+.steps svg { vertical-align: -0.25em; color: var(--tint); }
 .sheet .empty { padding-top: 64px; }
 
 .error { margin: 0 16px 16px; color: var(--red); }
