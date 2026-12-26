@@ -35,6 +35,17 @@ export function ProfilePage() {
         </Section>
       )}
 
+      {store.outgoing.length > 0 && (
+        <Section title="Requests you sent">
+          {store.people(store.outgoing).map((person) => (
+            <div key={person.id} className="row spread">
+              <Link className="plain" to={`/people/${person.id}`}><PersonLabel person={person} /></Link>
+              <button className="pill" aria-label={`Cancel request to ${person.name}`} onClick={() => store.cancelRequest(person.id)}>Cancel</button>
+            </div>
+          ))}
+        </Section>
+      )}
+
       <Section title="Friends" footer={me.shows_friends
         ? "Anyone can see your list."
         : "Your list is hidden. You still appear on other people's lists if they show theirs."}>
