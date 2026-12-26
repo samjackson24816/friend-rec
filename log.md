@@ -60,6 +60,9 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 
 - Added steps on Profile for adding the website to an iPhone's Home Screen, with a simple icon. It opens full screen from there. Not yet tried on a real iPhone, including Google sign-in.
 
+- Added the privacy features Apple requires to the website: deleting your account from Profile, a privacy policy link there, and agreeing to the policy when signing in. The policy now says how long information is kept and how to withdraw.
+- The iOS app doesn't have these yet. Reporting and filtering posts, which Apple also requires, aren't built.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.

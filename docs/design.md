@@ -70,9 +70,16 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Friend requests** with **Accept** and **Decline**, when there are any. The Profile tab shows how many.
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
 - **Blocked People**, in the Friends section, once you've blocked someone.
+- **Add to Home Screen**, in the Friends section of the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon.
 - Your own recommendations, newest first.
-- **Add to Home Screen** on the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon.
-- **Sign Out** on the website. The app has **Reset Sample Data** instead, for testing only.
+- **Privacy Policy**, **Sign Out** and **Delete Account** on the website. The app has **Reset Sample Data** instead, for testing only.
+
+Deleting your account:
+
+- Asks for confirmation, then happens right away and can't be undone.
+- Removes everything you added, including your comments on other people's recommendations, and everyone's comments on yours.
+- Also removes blocks in both directions, so someone who was blocked and makes a new account isn't blocked any more.
+- Signs out your other devices the next time they load anything.
 
 Editing a profile:
 
@@ -182,10 +189,12 @@ The database enforces the rules above, not the pages. The rules are in [the migr
 - Only the author can read `recommendation_recipients`, and only the person who archived can read `archives`.
 - `friend_ids()` returns nothing for a private list. Counts are worked out from it, so they are hidden too.
 - Friendships are created only by accepting a request.
+- `delete_account()` deletes only your own account, and refuses while you still have photo files, since nobody could remove them afterwards.
 - Posts are saved through `save_recommendation()`, so a post and its audience always change together.
 
 ### Things that differ from the app
 
+- **Privacy policy and deleting your account:** only on the website so far. Apple requires both in the app, plus the policy's address on its App Store page.
 - **Blocking:** only on the website so far. The app has **Remove Friend** at the bottom of a profile instead of **Unfriend** in a menu.
 - **Accounts:** the app has none yet, so there is no sign-in, sign-out or email. It asks for a username the first time it opens. Its made-up people never answer requests, but one of them sends you one.
 - **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
@@ -197,4 +206,4 @@ The database enforces the rules above, not the pages. The rules are in [the migr
 
 1. **Confirm before deleting a recommendation?** There is no undo, and its comments go with it.
 2. **Notifications** for new recommendations, comments and friend requests don't exist yet.
-3. **Reporting and deleting your account** don't exist yet. They should be settled before opening it to people you don't know.
+3. **Reporting** doesn't exist yet. It should be settled before opening it to people you don't know. Apple also requires it for apps where people post things, along with a way to filter offensive posts ([guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content)).

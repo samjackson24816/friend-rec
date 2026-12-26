@@ -64,12 +64,16 @@ function useStoreValue(myID: string, myEmail?: string) {
     try {
       const { ids, people, ...rest } = await fetchAll();
       if (!isLatest()) return;
+      if (!people.some((person) => person.id === myID)) { // The account was deleted on another device.
+        await supabase.auth.signOut({ scope: "local" });
+        return;
+      }
       setData((old) => ({ ...rest, people: withPeople(old?.people, ids, people) }));
       setProblem((old) => (old === loadProblem ? null : old)); // Leaves up what a failed change said.
     } catch {
       if (isLatest()) setProblem(loadProblem);
     }
-  }, [fetchAll]);
+  }, [fetchAll, myID]);
 
   useEffect(() => {
     const refresh = () => { if (!document.hidden) load(); };

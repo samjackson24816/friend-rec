@@ -181,8 +181,28 @@ select throws_ok($$ update public.profiles set photo_path = pg_temp.id(3) || '/x
 update public.profiles set name = 'Maya T' where true;
 select is((select name from public.people(array[pg_temp.id(3)])), 'Leo Park', 'you change only your own');
 
--- New accounts
+-- Deleting your account. Maya has a photo file and Sam doesn't.
 reset role;
+insert into storage.objects (bucket_id, name) values ('photos', pg_temp.id(2) || '/x.jpg');
+insert into public.comments (rec_id, author_id, body) values (pg_temp.id(6), pg_temp.id(2), 'Maya on Sam''s');
+set local role anon;
+select throws_ok('select public.delete_account()', '42501', null, 'signed out: no deleting accounts');
+select pg_temp.become(2);
+select throws_ok('select public.delete_account()', 'P0001', null, 'no deleting an account that still has photos');
+select pg_temp.become(1);
+select lives_ok('select public.delete_account()', 'Sam deletes his account');
+reset role;
+select is((select count(*)::int from auth.users where id = pg_temp.id(1)), 0, 'his sign-in is gone');
+select is((select count(*)::int from auth.identities where user_id = pg_temp.id(1)), 0, 'and the link to Google');
+select is((select count(*)::int from public.profiles where id = pg_temp.id(1)), 0, 'and his profile');
+select is((select count(*)::int from public.recommendations where author_id = pg_temp.id(1)), 0, 'and his recommendations');
+select is((select count(*)::int from public.comments where author_id = pg_temp.id(1) or rec_id = pg_temp.id(6)), 0,
+  'and his comments, and everyone''s on his recommendations');
+select is((select count(*)::int from public.friendships where pg_temp.id(1) in (a, b)), 0, 'and his friendships');
+select is((select count(*)::int from public.profiles where id in (pg_temp.id(2), pg_temp.id(3))), 2, 'other people are untouched');
+select is((select count(*)::int from public.recommendations where id = pg_temp.id(1)), 1, 'and so are their recommendations');
+
+-- New accounts
 insert into auth.users (id, email, raw_user_meta_data) values
   (gen_random_uuid(), 'secret-name@example.test', '{}'), (gen_random_uuid(), 'b@example.test', '{"full_name":"Zoë Longname-Withmorethanfourteen"}');
 select is((select count(*)::int from public.profiles p join auth.users u using (id)

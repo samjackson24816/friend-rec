@@ -9,7 +9,7 @@ import { Avatar, LinkRow, Page, PersonAvatar, PersonLabel, Section, Sheet } from
 
 export function ProfilePage() {
   const store = useStore();
-  const [sheet, setSheet] = useState<"edit" | "add" | "homeScreen" | null>(null);
+  const [sheet, setSheet] = useState<"edit" | "add" | "homeScreen" | "delete" | null>(null);
   const me = store.me!;
   return (
     <Page title="Profile" right={<button onClick={() => setSheet("edit")}>Edit</button>}>
@@ -41,6 +41,7 @@ export function ProfilePage() {
         <button className="row action" onClick={() => setSheet("add")}>Add Friend</button>
         <LinkRow to="/friends">View Friend List</LinkRow>
         {store.blocked.length > 0 && <LinkRow to="/blocked">Blocked People</LinkRow>}
+        {canAddToHomeScreen() && <button className="row action" onClick={() => setSheet("homeScreen")}>Add to Home Screen</button>}
         <label className="row spread">Show My Friends
           <input type="checkbox" role="switch" className="switch" checked={me.shows_friends}
             onChange={(e) => store.setShowsFriends(e.target.checked)} />
@@ -53,13 +54,53 @@ export function ProfilePage() {
       </Section>
 
       <Section>
-        {canAddToHomeScreen() && <button className="row action" onClick={() => setSheet("homeScreen")}>Add to Home Screen</button>}
+        {/* In a new tab, so a half-written recommendation isn't lost. */}
+        <a className="row" href="/privacy.html" target="_blank">Privacy Policy</a>
         <button className="row action destructive" onClick={() => supabase.auth.signOut({ scope: "local" })}>Sign Out</button>
+        <button className="row action destructive" onClick={() => setSheet("delete")}>Delete Account</button>
       </Section>
       {sheet === "edit" && <EditProfile me={me} onClose={() => setSheet(null)} />}
       {sheet === "add" && <AddFriend onClose={() => setSheet(null)} />}
       {sheet === "homeScreen" && <HomeScreenSteps onClose={() => setSheet(null)} />}
+      {sheet === "delete" && <DeleteAccount myID={me.id} onClose={() => setSheet(null)} />}
     </Page>
+  );
+}
+
+function DeleteAccount({ myID, onClose }: { myID: string; onClose: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const [isDeleting, setDeleting] = useState(false);
+
+  async function deleteAccount() {
+    setDeleting(true);
+    setFailed(false);
+    try {
+      // Photos first: the database won't delete an account that still has any.
+      const files = supabase.storage.from("photos");
+      const photos = await check(files.list(myID, { limit: 1000 })) ?? [];
+      if (photos.length > 0) {
+        await check(supabase.from("profiles").update({ photo_path: null }).eq("id", myID));
+        await check(files.remove(photos.map((photo) => `${myID}/${photo.name}`)));
+      }
+      await check(supabase.rpc("delete_account"));
+    } catch {
+      setFailed(true);
+      setDeleting(false);
+      return;
+    }
+    await supabase.auth.signOut({ scope: "local" }); // App then shows the sign-in page.
+  }
+
+  return (
+    <Sheet title="Delete Account?" onClose={onClose} keepOpen={isDeleting}
+      left={<button disabled={isDeleting} onClick={onClose}>Cancel</button>}>
+      {failed && <p className="error" role="alert">Couldn't delete your account. Try again.</p>}
+      <Section footer="Your profile, friends, recommendations, comments and reactions are deleted right away. This can't be undone.">
+        <button className="row action destructive" disabled={isDeleting} onClick={deleteAccount}>
+          {isDeleting ? "Deleting…" : "Delete Account"}
+        </button>
+      </Section>
+    </Sheet>
   );
 }
 

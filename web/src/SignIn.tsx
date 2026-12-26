@@ -16,7 +16,7 @@ export function SignIn() {
         : <button className="big" onClick={() => supabase.auth.signInWithOAuth({
             provider: "google", options: { redirectTo: window.location.origin },
           }).then(report)}>Continue with Google</button>}
-      <p className="privacy"><a href="/privacy">Privacy</a></p>
+      <p className="privacy muted">By continuing, you agree to the <a href="/privacy.html">Privacy Policy</a>.</p>
     </main>
   );
 }
