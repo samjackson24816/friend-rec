@@ -2,6 +2,7 @@ import type { User } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import { check, cleanUsername, profileError, supabase, usernameProblem } from "./api";
 import { finished, isBackFromGoogle, startGoogle } from "./google";
+import { signOut } from "./push";
 import { Section } from "./ui";
 
 export function SignIn() {
@@ -69,7 +70,7 @@ export function ChooseUsername({ user }: { user: User }) {
         </Section>
         <button className="big" disabled={!!invalid || isSaving}>Continue</button>
       </form>
-      <p className="privacy"><button onClick={() => supabase.auth.signOut({ scope: "local" })}>Sign Out</button></p>
+      <p className="privacy"><button onClick={signOut}>Sign Out</button></p>
     </main>
   );
 }

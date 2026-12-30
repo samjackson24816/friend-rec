@@ -6,5 +6,8 @@ xcuserdata/
 node_modules/
 dist/
 
+# Settings for one computer only.
+.env*.local
+
 # Holds a password. Never commit it.
 supabase-password.md

@@ -3,6 +3,7 @@ import {
   check, recommendationColumns, supabase,
   type Comment, type Draft, type Person, type Reaction, type Recommendation,
 } from "./api";
+import { signOut } from "./push";
 
 type Data = {
   people: Record<string, Person>;
@@ -32,6 +33,7 @@ function useStoreValue(myID: string, myEmail?: string) {
   const [problem, setProblem] = useState<string | null>(null);
   const latestLoad = useRef(0);
   const underway = useRef(new Set<string>());
+  const commentDrafts = useRef(new Map<string, string>());
 
   const addPeople = (asked: string[], found: Person[]) =>
     setData((old) => old && { ...old, people: withPeople(old.people, asked, found) });
@@ -65,7 +67,7 @@ function useStoreValue(myID: string, myEmail?: string) {
       const { ids, people, ...rest } = await fetchAll();
       if (!isLatest()) return;
       if (!people.some((person) => person.id === myID)) { // The account was deleted on another device.
-        await supabase.auth.signOut({ scope: "local" });
+        await signOut();
         return;
       }
       setData((old) => ({ ...rest, people: withPeople(old?.people, ids, people) }));
@@ -156,6 +158,8 @@ function useStoreValue(myID: string, myEmail?: string) {
       remove: (rec: Recommendation) => change(`remove ${rec.id}`, supabase.from("recommendations").delete().eq("id", rec.id)),
 
       // Reactions and comments
+      /// Half-written comments, by recommendation, kept while you look at other pages.
+      commentDrafts: commentDrafts.current,
       toggleReaction: (rec: Recommendation, kind: Reaction) =>
         change(`${kind} ${rec.id}`, rec.reactions.some((r) => r.person_id === myID && r.kind === kind)
           ? supabase.from("reactions").delete().match({ rec_id: rec.id, person_id: myID, kind })

@@ -1,13 +1,14 @@
 import type { Session } from "@supabase/supabase-js";
 import { Archive, CircleUserRound, Inbox, Plus } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch } from "react-router";
+import { createBrowserRouter, Link, NavLink, Outlet, ScrollRestoration, useMatch, useNavigate } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { supabase, type Recommendation } from "./api";
 import { AddPage, Compose, type Draft } from "./Compose";
 import { AddFriend, BlockedPage, FriendsPage, PersonPage, RequestsPage } from "./Friends";
 import { HomeScreenSteps, shouldOfferHomeScreen } from "./HomeScreen";
 import { ProfilePage } from "./Profile";
+import { forgetBrowser, onNotificationTap, syncBrowser } from "./push";
 import { RecommendationPage, RecommendationRow } from "./Recommendations";
 import { ChooseUsername, hasChosenUsername, SignIn } from "./SignIn";
 import { StoreProvider, useStore } from "./store";
@@ -38,11 +39,17 @@ export function App() {
   const [session, setSession] = useState<Session | null>();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") router.navigate("/"); // So the next person starts on Recs For You.
+      if (event === "SIGNED_OUT") {
+        router.navigate("/"); // So the next person starts on Recs For You.
+        forgetBrowser(); // Also covers being signed out without asking, such as on another tab.
+      }
       setSession(session);
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  const userID = session?.user.id;
+  useEffect(() => { if (userID) syncBrowser(userID); }, [userID]);
 
   if (session === undefined) return null;
   if (!session) return <SignIn />;
@@ -58,6 +65,11 @@ function Layout() {
   const [isOffering, setOffering] = useState(shouldOfferHomeScreen);
   const stopEditing = () => setEditing(null);
   const draft = useRef<Draft | null>(null);
+
+  const navigate = useNavigate();
+  const { load } = store;
+  // Loads first, since what the notification is about is usually new.
+  useEffect(() => onNotificationTap(async (path) => { await load(); navigate(path); }), [load, navigate]);
 
   return (
     <EditContext value={setEditing}>

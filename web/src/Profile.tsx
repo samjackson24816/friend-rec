@@ -2,6 +2,8 @@ import { useState } from "react";
 import { check, cleanUsername, photoURL, profileError, supabase, usernameProblem, type Person } from "./api";
 import { AddFriend, Requests } from "./Friends";
 import { canAddToHomeScreen, HomeScreenSteps } from "./HomeScreen";
+import { NotificationSettings } from "./Notifications";
+import { signOut } from "./push";
 import { RecommendationRow } from "./Recommendations";
 import { useStore } from "./store";
 import { Avatar, LinkRow, Page, PersonAvatar, Section, Sheet } from "./ui";
@@ -36,6 +38,8 @@ export function ProfilePage() {
         </label>
       </Section>
 
+      <NotificationSettings onShowSteps={() => setSheet("homeScreen")} />
+
       <Section title="Your recommendations">
         {store.mine.length === 0 && <p className="row muted">Nothing yet</p>}
         {store.mine.map((rec) => <RecommendationRow key={rec.id} rec={rec} showsAuthor={false} />)}
@@ -44,7 +48,7 @@ export function ProfilePage() {
       <Section>
         {/* In a new tab, so a half-written recommendation isn't lost. */}
         <a className="row" href="/privacy.html" target="_blank">Privacy Policy</a>
-        <button className="row action destructive" onClick={() => supabase.auth.signOut({ scope: "local" })}>Sign Out</button>
+        <button className="row action destructive" onClick={signOut}>Sign Out</button>
         <button className="row action destructive" onClick={() => setSheet("delete")}>Delete Account</button>
       </Section>
       {sheet === "edit" && <EditProfile me={me} onClose={() => setSheet(null)} />}
@@ -76,7 +80,7 @@ function DeleteAccount({ myID, onClose }: { myID: string; onClose: () => void })
       setDeleting(false);
       return;
     }
-    await supabase.auth.signOut({ scope: "local" }); // App then shows the sign-in page.
+    await signOut(); // App then shows the sign-in page.
   }
 
   return (

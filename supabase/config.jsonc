@@ -472,6 +472,11 @@
     // },
   },
 
+  "functions": {
+    // The database calls this, not a signed-in person. It checks a secret instead.
+    "send-notifications": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

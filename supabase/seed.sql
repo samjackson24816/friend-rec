@@ -52,3 +52,6 @@ insert into public.reactions values
 insert into public.comments (rec_id, author_id, body, created_at) values
   (pg_temp.id(1), pg_temp.id(3), 'The soot sprites are the best part.', now() - interval '1 hour'),
   (pg_temp.id(6), pg_temp.id(2), 'Episode seven! I had to take a walk after.', now() - interval '20 hours');
+
+-- Where the local database finds the function that sends notifications.
+select vault.create_secret('http://kong:8000/functions/v1/send-notifications', 'push_url');

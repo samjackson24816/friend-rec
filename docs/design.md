@@ -73,6 +73,7 @@ Comments look like they do in social apps: round photo, bold name, short time ("
 - **Friends** section: **Add Friend**, **View Friend List**, and the **Show My Friends** switch.
 - **Blocked People**, in the Friends section, once you've blocked someone.
 - **Add to Home Screen (iOS)**, in the Friends section of the website, only on iPhones and iPads. It shows the steps, since a website can't add itself. It's hidden once the site is opened from its icon. The steps also pop up by themselves once in each browser, after signing in, unless they've been opened before. **Not Now** closes them.
+- **Notifications** on the website. See [Notifications](#notifications).
 - Your own recommendations, newest first.
 - **Privacy Policy**, **Sign Out** and **Delete Account** on the website. The app has **Reset Sample Data** instead, for testing only.
 
@@ -128,6 +129,7 @@ The author sees exactly who a recommendation was shared with. Recipients of a li
 
 - Everyone who can see a recommendation can see all its comments and reactions, and can add their own.
 - You can delete your own comments, and any comment on your own recommendation. Comments can't be edited.
+- On the website, a half-written comment is kept until you send it or reload.
 
 ### Editing, deleting and archiving
 
@@ -162,6 +164,27 @@ Swiping and long-pressing don't suit a mouse, so the website uses menus.
 - They aren't told, but could work it out.
 - Unblocking doesn't make you friends again. Someone has to ask.
 
+### Notifications
+
+Only on the website so far. There are four, and nothing else sends one:
+
+| When | It says | It opens | Its switch |
+|---|---|---|---|
+| Someone sends you a friend request | "Maya Torres sent you a friend request" | Your profile | Friend Requests |
+| Someone accepts yours | "Maya Torres accepted your friend request" | Their profile | Accepted Requests |
+| Someone comments on your recommendation | "Maya Torres commented on The Bear", and the start of the comment | The recommendation | Comments |
+| A friend posts something you can see | "Maya Torres recommended Spirited Away" | The recommendation | New Recommendations |
+
+- **Never about** reactions, edits, your own actions, declining, cancelling, unfriending or blocking.
+- **They follow the privacy rules above,** checked when something happens and again just before sending. You hear nothing about something you can't see, or from someone on either side of a block. Once one is on its way to your device, it can't be taken back.
+- **They're off until you turn them on,** separately in each browser, with **Notifications on This Device**. Only then does the browser ask for permission. Turning off one kind applies to all your devices.
+- **iPhones and iPads** need iOS 16.4 and the site opened from the Home Screen. In Safari, Profile shows the steps for adding it instead.
+- **If they can't be used,** because of the browser or because you blocked them, Profile says so.
+- **Signing out turns them off** in that browser, and so does someone else signing in there.
+- **Asking again:** if someone takes back a friend request and sends it again within a day, you're told once.
+- **Opening one** uses the window you already have open, and keeps anything half-written. If a form is open, the page opens after you close it.
+- **If sending fails,** it's tried again for a day. Posting, commenting and adding friends never wait for it. In the rare case that one is sent twice, the second replaces the first.
+
 ## Website
 
 The website comes first so the idea can be tested with real people before paying for an Apple developer account. The code is in `web/` (React) and `supabase/` (database and server function).
@@ -184,6 +207,9 @@ The website comes first so the idea can be tested with real people before paying
 | `reactions` | Recommendation, person, 👀 or ❤️ |
 | `comments` | Recommendation, author, text, date |
 | `archives` | Recommendation and the person who archived it |
+| `push_devices` | Browsers to notify: person, address and keys. Nobody can read the keys, and you can see and remove only your own |
+| `notifications_off` | The kinds each person turned off |
+| `notification_queue` | Notifications waiting, and those from the last day. The site can't reach it |
 
 The database enforces the rules above, not the pages. The rules are in [the migrations](../supabase/migrations) and checked by [the privacy tests](../supabase/tests/privacy.test.sql). In particular:
 
@@ -193,10 +219,13 @@ The database enforces the rules above, not the pages. The rules are in [the migr
 - Friendships are created only by accepting a request.
 - `delete_account()` deletes only your own account, and refuses while you still have photo files, since nobody could remove them afterwards.
 - Posts are saved through `save_recommendation()`, so a post and its audience always change together.
+- The database decides who is notified. [A server function](../supabase/functions/send-notifications/index.ts) only collects what's waiting and sends it, using a secret that only it and the database know.
+- Notifications are sent only to the push services of Google, Apple, Mozilla and Microsoft, so nobody can make the server contact another address.
 
 ### Things that differ from the app
 
 - **Privacy policy and deleting your account:** only on the website so far. Apple requires both in the app, plus the policy's address on its App Store page.
+- **Notifications:** only on the website so far.
 - **Blocking:** only on the website so far. The app has **Remove Friend** at the bottom of a profile instead of **Unfriend** in a menu.
 - **Accounts:** the app has none yet, so there is no sign-in, sign-out or email. It asks for a username the first time it opens. Its made-up people never answer requests, but one of them sends you one.
 - **New accounts:** get their name from Google and pick a username before reaching the app. Both can be changed later. Until they pick, they have a made-up username. Your email address shows on your own Profile tab and nowhere else.
@@ -207,5 +236,4 @@ The database enforces the rules above, not the pages. The rules are in [the migr
 ## Open questions
 
 1. **Confirm before deleting a recommendation?** There is no undo, and its comments go with it.
-2. **Notifications** for new recommendations, comments and friend requests don't exist yet.
-3. **Reporting** doesn't exist yet. It should be settled before opening it to people you don't know. Apple also requires it for apps where people post things, along with a way to filter offensive posts ([guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content)).
+2. **Reporting** doesn't exist yet. It should be settled before opening it to people you don't know. Apple also requires it for apps where people post things, along with a way to filter offensive posts ([guideline 1.2](https://developer.apple.com/app-store/review/guidelines/#user-generated-content)).

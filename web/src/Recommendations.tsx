@@ -100,17 +100,19 @@ export function RecommendationPage() {
           })}
         </Section>
       )}
-      <Comments rec={rec} />
+      <Comments key={rec.id} rec={rec} />
     </Page>
   );
 }
 
 function Comments({ rec }: { rec: Recommendation }) {
   const store = useStore();
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(store.commentDrafts.get(rec.id) ?? "");
   const [isSending, setSending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const count = useRef(rec.comments.length);
+
+  useEffect(() => { store.commentDrafts.set(rec.id, draft); }, [draft]);
 
   useEffect(() => {
     if (rec.comments.length > count.current) end.current?.scrollIntoView({ behavior: "smooth", block: "end" });

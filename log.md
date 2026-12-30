@@ -63,6 +63,9 @@ Built the first draft of the iOS app and wrote up how it behaves in [docs/design
 - Added the privacy features Apple requires to the website: deleting your account from Profile, a privacy policy link there, and agreeing to the policy when signing in. The policy now says how long information is kept and how to withdraw.
 - The iOS app doesn't have these yet. Reporting and filtering posts, which Apple also requires, aren't built.
 
+- Added notifications to the website for friend requests, accepted requests, comments and new recommendations, each with its own switch on Profile. The rules are in the design doc under Notifications.
+- They're on the real site. Tested with Firefox's real delivery service, but not yet on an iPhone.
+
 ### Next time
 
 1. Try the live site with one friend: friend request, post, react and comment.

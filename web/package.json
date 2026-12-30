@@ -9,7 +9,8 @@
     "db:start": "supabase start --workdir .. -x studio,postgres-meta,logflare,vector,imgproxy,realtime,supavisor,mailpit",
     "db:stop": "supabase stop --workdir ..",
     "db:reset": "supabase db reset --workdir ..",
-    "db:test": "docker exec -i supabase_db_friend-rec psql -U postgres -tA < ../supabase/tests/privacy.test.sql 2>&1 | awk '/^ok/{n++} /^not ok|ERROR|^#/{print; bad=1} END{print n+0 \" checks passed\"; exit bad || !n}'"
+    "db:test": "docker exec -i supabase_db_friend-rec psql -U postgres -tA < ../supabase/tests/privacy.test.sql 2>&1 | awk '/^ok/{n++} /^not ok|ERROR|^#/{print; bad=1} END{print n+0 \" checks passed\"; exit bad || !n}'",
+    "push:keys": "node ../scripts/push-keys.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

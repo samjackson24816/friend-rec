@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Holds the local keys for notifications.
+functions/.env
